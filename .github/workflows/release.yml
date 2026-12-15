@@ -40,10 +40,18 @@ jobs:
     with:
       ref: ${{ github.event.inputs.tag || github.ref }}
 
+  # Same as ci.yml: OWASP Dependency-Check, blocking at CVSS 7 (NVD_API_KEY).
+  validate-dependencies:
+    name: Validate / Dependencies
+    uses: ./.github/workflows/validate-dependencies.yml
+    secrets: inherit
+    with:
+      ref: ${{ github.event.inputs.tag || github.ref }}
+
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [validate-test, validate-quality]
+    needs: [validate-test, validate-quality, validate-dependencies]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -56,7 +64,7 @@ jobs:
         run: bash .github/scripts/verify-release-tag.sh
 
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -155,6 +163,31 @@ jobs:
           restore-keys: |
             trivy-db-${{ runner.os }}-
 
+      # The image is nginx + a bundled dist/, so the image scan cannot see the
+      # npm packages. Scan package-lock.json directly (production deps only).
+      - name: Scan package-lock.json for CVEs
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          skip-dirs: node_modules
+          format: sarif
+          output: trivy-deps.sarif
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          trivyignores: .trivyignore
+          cache-dir: /tmp/trivy-cache
+
+      - name: Upload dependency results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v4.39.6
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: trivy-deps.sarif
+          category: release-trivy-deps
+
       - name: Scan image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -169,11 +202,12 @@ jobs:
           cache-dir: /tmp/trivy-cache
 
       - name: Upload Trivy results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v4.39.5
+        uses: github/codeql-action/upload-sarif@v4.39.6
         if: always()
         continue-on-error: true
         with:
           sarif_file: trivy-results.sarif
+          category: release-trivy-image
 
       - name: Generate SBOM
         uses: aquasecurity/trivy-action@v0.36.0

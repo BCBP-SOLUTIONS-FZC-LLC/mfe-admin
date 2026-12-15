@@ -7,7 +7,10 @@
 //   DEV_API_URL=http://localhost:5090 npm run dev     (in web-shell)
 //
 // Environment: MOCK_IAM_PORT (5090), MOCK_IAM_DELAY_MS (120), MOCK_IAM_REALM (tenant-bcbp, the local
-// Keycloak realm), MOCK_IAM_ROLES (member,tenant_owner; e.g. member,tenant_admin to see an admin).
+// Keycloak realm), MOCK_IAM_ROLES (member,tenant_owner; e.g. member,tenant_admin to see an admin),
+// MOCK_IAM_SEATS (licensed seats: a number, `full` for exactly the seats in use so no invitation fits, or `over`
+// for one fewer than the active members; default the sample's 20). `full` and `over` show Upgrade plan and
+// the /billing/seats?buy=<n> hand-off.
 import { createServer } from 'node:http'
 import { createFakeIamCore } from '../../test/fixtures/fakeIamCore.ts'
 import { seedSampleWorkspace } from './sampleData.ts'
@@ -19,6 +22,15 @@ const roles = (process.env['MOCK_IAM_ROLES'] ?? 'member,tenant_owner').split(','
 
 const iam = createFakeIamCore()
 seedSampleWorkspace(iam)
+
+const seatsSetting = (process.env['MOCK_IAM_SEATS'] ?? '').trim().toLowerCase()
+if (seatsSetting) {
+  const active = iam.state.members.filter((m) => m.status === 'active').length
+  const used = active + iam.state.invitations.length
+  const licensed = seatsSetting === 'full' ? used : seatsSetting === 'over' ? Math.max(active - 1, 1) : Number(seatsSetting)
+  if (!Number.isInteger(licensed) || licensed < 1) throw new Error(`MOCK_IAM_SEATS must be a positive number, "full" or "over", got "${seatsSetting}"`)
+  iam.state.tenant['licensed_seats'] = licensed
+}
 
 const json = (res: import('node:http').ServerResponse, status: number, body: unknown) => {
   res.statusCode = status

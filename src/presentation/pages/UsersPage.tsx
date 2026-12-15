@@ -5,7 +5,7 @@
 import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { seatState } from '../../domain/rules/admin-rules'
+import { seatState, seatsToBuy } from '../../domain/rules/admin-rules'
 import { APP_ID } from '../../shared/constants/app'
 import LoadFailed from '../components/LoadFailed'
 import SeatMeter from '../components/SeatMeter'
@@ -62,7 +62,7 @@ export default function UsersPage() {
       </div>
 
       {removed && <p role="status" className="rounded-lg bg-aura-secondary-soft px-4 py-2 text-sm text-aura-text">{t('detail.removed', { name: removed })}</p>}
-      {access.hasManageMembers && seats.data && <SeatMeter usage={seats.data} onUpgrade={access.canManageMembers ? navigation.upgrade : undefined} />}
+      {access.hasManageMembers && seats.data && <SeatMeter usage={seats.data} onUpgrade={access.canManageMembers ? () => navigation.buySeats(seatsToBuy(seats.data!)) : undefined} />}
       {access.hasManageMembers && seats.isError && <LoadFailed message={t('users.seats.failed')} error={seats.error} onRetry={() => void seats.refetch()} />}
 
       {access.hasManageMembers && (
@@ -81,7 +81,7 @@ export default function UsersPage() {
       {tab === 'members' || !access.hasManageMembers ? <MembersTab directory={directory} /> : <InvitationsTab canRevoke={access.hasManageMembers} readOnly={access.readOnly} />}
 
       {dialog === 'invite' && seats.data && <InviteDialog seats={seats.data} directory={directory} actorIsOwner={access.canManageAdminRoles} onClose={() => setDialog(undefined)} />}
-      {dialog === 'upgrade' && seats.data && <UpgradePrompt licensed={seats.data.licensedSeats} onUpgrade={navigation.upgrade} onClose={() => setDialog(undefined)} />}
+      {dialog === 'upgrade' && seats.data && <UpgradePrompt licensed={seats.data.licensedSeats} onUpgrade={() => navigation.buySeats(seatsToBuy(seats.data!))} onClose={() => setDialog(undefined)} />}
     </section>
   )
 }

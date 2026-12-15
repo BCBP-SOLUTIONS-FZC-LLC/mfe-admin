@@ -11,6 +11,7 @@ name: Changelog check
       - 'package-lock.json'
       - 'Dockerfile'
       - 'nginx/**'
+      - 'config/**'
       - 'rsbuild.config.ts'
       - 'index.html'
 

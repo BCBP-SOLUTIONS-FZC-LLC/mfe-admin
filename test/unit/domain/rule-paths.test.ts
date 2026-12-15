@@ -23,6 +23,7 @@ import {
   planSuspension,
   planTenantSettings,
   seatState,
+  seatsToBuy,
   seatsUsed,
   type InvitationInput,
 } from '../../../src/domain/rules/admin-rules'
@@ -48,6 +49,17 @@ describe('seats', () => {
     [{ activeUsers: 11, pendingInvitations: 0, licensedSeats: 10 }, 'over'],
   ] as const)('%j → %s', (usage, state) => {
     expect(seatState(usage)).toBe(state)
+  })
+})
+
+describe('seatsToBuy', () => {
+  it.each([
+    [{ activeUsers: 8, pendingInvitations: 2, licensedSeats: 10 }, 1],
+    [{ activeUsers: 10, pendingInvitations: 3, licensedSeats: 10 }, 4],
+    [{ activeUsers: 12, pendingInvitations: 0, licensedSeats: 10 }, 3],
+    [{ activeUsers: 1, pendingInvitations: 0, licensedSeats: 10 }, 1],
+  ] as const)('%j → %i', (usage, n) => {
+    expect(seatsToBuy(usage)).toBe(n)
   })
 })
 

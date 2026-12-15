@@ -10,6 +10,14 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+- **Mock IAM seats:** `MOCK_IAM_SEATS` (a number, `full` or `over`) sets the sample workspace's licensed seats, so Upgrade plan and the `/billing/seats?buy=<n>` hand-off can be seen against the mock (dev only).
+
+- **OWASP Dependency-Check in CI.** New `Validate / Dependencies` workflow (`validate-dependencies.yml`), as in mfe-workflow-designer: Dependency-Check 12.1.3 (pinned, SHA-256 checked) scans the production dependencies in `package-lock.json` and blocks at CVSS 7 or higher. It runs in CI and release, gates the image push and the release build, and needs the `NVD_API_KEY` secret. Suppressions only in `config/dependency-check-suppressions.xml`, with reason, owner and expiry.
+
+- **Seat hand-off to billing:** "Upgrade plan" on the seat meter and the "No free seats" prompt now open `/t/<slug>/billing/seats?buy=<n>` with `n = active + invited + 1 − licensed` (at least 1), as the Commercial spec §5.4 asks; the group-mapping upgrade still opens `/billing`.
+
+- **CI aligned with mfe-workflow-designer.** CI and release now also scan `package-lock.json` with Trivy (the image scan cannot see the bundled npm packages; results under `trivy-deps` and `release-trivy-deps`, the image results under `trivy-image` and `release-trivy-image`). The changelog check watches `config/**`. `actions/setup-node` 7.2.0 and `codeql-action/upload-sarif` 4.39.6.
+
 ### Changed (2026-11-28 — card headers and fields as in the product reference)
 
 - **Table cards have a header, and fields have the reference's look:** the member list and the audit entries are one card each with a header (`cardHeader`, `cardTitle` in `src/presentation/components/styles.ts`: the title on the start side, a faint rule under it; on the member list the search and the **Filters** button sit on the end side, as the reference's "Bookings List"). The shared `input` class is white with a thin border, a 6px radius and a brand-colour border on focus, and its **placeholder is a lighter grey** (`--aura-placeholder`, `#858D9C` in the light theme, lightened in the dark one; `aura.css`, `tailwind.config.js`). Catalogue keys `users.list.title`, `audit.list.title`. *(Previously: the member search was in a card of its own above the table, and fields had the grey canvas fill and the body text colour for placeholders.)* No behaviour change.
