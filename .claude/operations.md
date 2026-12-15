@@ -28,7 +28,7 @@ Image locally: `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t mfe-ad
 | `Validate / Quality / quality` | ESLint, `arch-lint`, workflow LF and literal operators, digest pins, `.dockerignore`, `npm audit --omit=dev` |
 | `Browser (Playwright, axe)` | `npm run test:browser` |
 | `Build image (cache)` | Hadolint, Buildx build into the cache (secret `npm_token`; not loaded) |
-| `Trivy CVE scan` | Unfixed CRITICAL/HIGH fail; `.trivyignore` with reason and expiry |
+| `Trivy CVE scan` | The image and the production dependencies in `package-lock.json` (the image scan cannot see the bundled npm packages): unfixed CRITICAL/HIGH fail; `.trivyignore` with reason and expiry; results in the Security tab as `trivy-image` and `trivy-deps` |
 | `Smoke tests` | Loads the cached image as `mfe-admin-ci-test`, Node 26 + `npm ci`, then `smoke-tests.sh`: size, `/healthz`, the container global, no source maps, a nested route, then `npm run test:smoke` (image mode) |
 | `PR summary` / `Push image → GHCR` | Comment on PRs / `main`: GHCR tags, Cosign |
 | `changelog` | `CHANGELOG.md` when `src/`, dependencies, the `Dockerfile`, `nginx/`, `rsbuild.config.ts` or `index.html` change |
