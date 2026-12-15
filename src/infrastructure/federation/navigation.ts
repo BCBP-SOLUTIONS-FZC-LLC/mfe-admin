@@ -17,13 +17,17 @@ export function useWorkspacePrefix(): string {
 }
 
 /**
- * Where "Upgrade plan" leads: the billing area of this workspace. Billing is not an admin screen and no
- * billing remote is registered yet (LLD §15), so this path is the one to change when it is; nothing else
- * in this remote knows it.
+ * Where "Upgrade plan" and "Buy seats" lead: the billing area of this workspace (the `billing` remote,
+ * Commercial spec §4.3, §5.4). Billing is not an admin screen; these paths are the only place this remote
+ * knows them.
  */
 export const BILLING_REMOTE = 'billing'
 export const UPGRADE_PATH = '/billing'
+export const SEATS_PATH = '/billing/seats'
 
 export function createNavigation(workspacePrefix: string): AdminNavigation {
-  return { upgrade: () => navigate(BILLING_REMOTE, `${workspacePrefix}${UPGRADE_PATH}`) }
+  return {
+    upgrade: () => navigate(BILLING_REMOTE, `${workspacePrefix}${UPGRADE_PATH}`),
+    buySeats: (seats) => navigate(BILLING_REMOTE, `${workspacePrefix}${SEATS_PATH}?buy=${Math.max(1, Math.floor(seats))}`),
+  }
 }
