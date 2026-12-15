@@ -8,6 +8,7 @@
 | `npm run dev` / `preview` | Rsbuild on :5006 (`/config/runtime.json` from `config/runtime.local.json`); HMR and live reload are off so `remoteEntry.js` stays a plain script |
 | `npm run dev:harness` | `ADMIN_HARNESS=1`: `/harness.html` (or `/t/acme/admin/...`) with a fake session and the seeded sample workspace; a toolbar sets role, read-only, seats, a covering member and large audits |
 | `npm run dev:mock-iam` | `dev/mock-iam/server.ts` on :5090 (`MOCK_IAM_PORT`, `MOCK_IAM_DELAY_MS`, `MOCK_IAM_REALM`, `MOCK_IAM_ROLES`): the seeded IAM as web-shell's upstream. In web-shell: `DEV_API_URL=http://localhost:5090 npm run dev`. Restarting resets its in-memory state |
+| `docker compose up -d` | `docker-compose.yml`: an Envoy gateway (:5090, `MOCK_IAM_PORT`) in front of the mock IAM and the built `dist/` behind the image's nginx config (:5006, `ADMIN_PORT`); run `npm run build` first and stop `npm run dev` / `dev:mock-iam`, which use the same ports. web-shell stays on the host with `DEV_API_URL=http://localhost:5090` |
 | `npm run lint` / `npx tsc --noEmit` / `build` | ESLint (platform rules) / typecheck of `src/` / `tsc`, clean `dist/`, `rsbuild build`, `config/remote-manifest-entry.mjs` |
 | `npm run arch-lint` | dependency-cruiser over `src/` with `.dependency-cruiser.cjs` (layers, vendors) |
 | `npm test`, `test:unit`, `test:integration`, `test:contract`, `test:e2e` | Rstest (all, or one folder) |
@@ -26,6 +27,7 @@ Image locally: `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t mfe-ad
 |---|---|
 | `Validate / Test / test` | `npm ci`, coverage, gate 95%, build, bundle budget |
 | `Validate / Quality / quality` | ESLint, `arch-lint`, workflow LF and literal operators, digest pins, `.dockerignore`, `npm audit --omit=dev` |
+| `Validate / Dependencies / dependency-scan` | OWASP Dependency-Check 12.1.3 on the production dependencies in `package-lock.json`, blocking at CVSS 7; needs the `NVD_API_KEY` secret; suppressions only in `config/dependency-check-suppressions.xml` (reason, owner, expiry); gates the image push and the release |
 | `Browser (Playwright, axe)` | `npm run test:browser` |
 | `Build image (cache)` | Hadolint, Buildx build into the cache (secret `npm_token`; not loaded) |
 | `Trivy CVE scan` | Unfixed CRITICAL/HIGH fail; `.trivyignore` with reason and expiry |

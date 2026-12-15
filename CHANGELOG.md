@@ -10,6 +10,8 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+- **OWASP Dependency-Check in CI.** New `Validate / Dependencies` workflow (`validate-dependencies.yml`), as in mfe-workflow-designer: Dependency-Check 12.1.3 (pinned, SHA-256 checked) scans the production dependencies in `package-lock.json` and blocks at CVSS 7 or higher. It runs in CI and release, gates the image push and the release build, and needs the `NVD_API_KEY` secret. Suppressions only in `config/dependency-check-suppressions.xml`, with reason, owner and expiry.
+
 - **Seat hand-off to billing:** "Upgrade plan" on the seat meter and the "No free seats" prompt now open `/t/<slug>/billing/seats?buy=<n>` with `n = active + invited + 1 − licensed` (at least 1), as the Commercial spec §5.4 asks; the group-mapping upgrade still opens `/billing`.
 
 ### Changed (2026-11-28 — card headers and fields as in the product reference)

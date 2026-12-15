@@ -1,0 +1,38 @@
+# The local gateway: Envoy in front of the mock IAM (docker-compose.yml). It stands in for the platform gateway.
+# Listens on 8080 (published as 5090) and forwards everything to mock-iam, headers untouched. web-shell's dev
+# server proxies /api to it (DEV_API_URL), so no browser calls it cross-origin and no CORS is configured.
+admin:
+  address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }
+static_resources:
+  listeners:
+    - name: gateway
+      address: { socket_address: { address: 0.0.0.0, port_value: 8080 } }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: iam_gateway
+                generate_request_id: true
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+                route_config:
+                  name: iam
+                  virtual_hosts:
+                    - name: iam
+                      domains: ['*']
+                      routes:
+                        - match: { prefix: '/' }
+                          route: { cluster: mock_iam, timeout: 30s }
+  clusters:
+    - name: mock_iam
+      type: STRICT_DNS
+      connect_timeout: 2s
+      load_assignment:
+        cluster_name: mock_iam
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address: { socket_address: { address: mock-iam, port_value: 5090 } }
