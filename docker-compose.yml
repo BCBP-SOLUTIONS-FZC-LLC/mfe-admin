@@ -34,6 +34,7 @@ services:
       MOCK_IAM_DELAY_MS: ${MOCK_IAM_DELAY_MS:-120}
       MOCK_IAM_REALM: ${MOCK_IAM_REALM:-tenant-bcbp}
       MOCK_IAM_ROLES: ${MOCK_IAM_ROLES:-member,tenant_owner}
+      MOCK_IAM_SEATS: ${MOCK_IAM_SEATS:-}
     volumes:
       - ./dev/mock-iam:/app/dev/mock-iam:ro
       - ./test/fixtures:/app/test/fixtures:ro

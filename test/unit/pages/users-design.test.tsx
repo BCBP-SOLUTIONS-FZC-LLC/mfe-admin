@@ -57,11 +57,11 @@ describe('E1 design', () => {
     const { services, calls } = setup(seats({ activeUsers: 4, pendingInvitations: 0, licensedSeats: 4 }))
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Upgrade plan' }))
-    expect(calls).toContain('navigate:upgrade')
+    expect(calls).toContain('navigate:buy-seats:1')
     await user.click(screen.getByRole('button', { name: 'Invite user' }))
     const dialog = await screen.findByRole('dialog', { name: 'No free seats' })
     await user.click(within(dialog).getByRole('button', { name: 'Upgrade plan' }))
-    expect(calls.filter((c) => c === 'navigate:upgrade')).toHaveLength(2)
+    expect(calls.filter((c) => c === 'navigate:buy-seats:1')).toHaveLength(2)
     expect(services.navigation).toBeDefined()
   })
 
