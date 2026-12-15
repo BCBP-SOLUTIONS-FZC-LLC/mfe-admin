@@ -1,5 +1,5 @@
-# Local stack for the admin remote against the REAL IAM services (the mock-IAM stack is docker-compose.yml, on the
-# PR that adds it). Everything runs from images that are public or that `docker login ghcr.io` (read:packages) can
+# Local stack for the admin remote against the REAL IAM services (the mock-IAM stack is docker-compose.yml;
+# this one runs the services). Everything runs from images that are public or that `docker login ghcr.io` (read:packages) can
 # pull; no GitHub Packages token is needed to run it. web-shell and Keycloak are NOT here: they run on the host
 # (web-shell: `npm run keycloak:dev`, then `npm run dev`; Keycloak keeps port 8080).
 #

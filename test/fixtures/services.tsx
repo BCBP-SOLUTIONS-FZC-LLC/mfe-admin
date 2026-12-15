@@ -69,7 +69,7 @@ export function withServices(overrides: Partial<AdminServices> = {}) {
   const { telemetry, calls } = fakeTelemetry()
   const services: AdminServices = {
     telemetry,
-    navigation: { upgrade: () => void calls.push('navigate:upgrade') },
+    navigation: { upgrade: () => void calls.push('navigate:upgrade'), buySeats: (n) => void calls.push(`navigate:buy-seats:${n}`) },
     problems: problemReader,
     exportJobs: memoryExportJobs(),
     orgMembership: unwired('orgMembership'),

@@ -33,6 +33,9 @@ const byVocabulary = <T extends string>(order: readonly T[], values: readonly T[
 /** Seats counted against the cap: active members plus pending invitations (SEAT-1). */
 export const seatsUsed = (s: SeatUsage): number => s.activeUsers + s.pendingInvitations
 
+/** Seats to ask Billing for so one more invitation fits: used + 1 − licensed, at least 1 (Commercial spec §5.4). */
+export const seatsToBuy = (s: SeatUsage): number => Math.max(1, seatsUsed(s) + 1 - s.licensedSeats)
+
 /** `room` (invites allowed), `full` (used ≥ licensed: invites blocked), `over` (active > licensed). */
 export function seatState(s: SeatUsage): 'room' | 'full' | 'over' {
   if (s.activeUsers > s.licensedSeats) return 'over'

@@ -263,6 +263,14 @@ describe('E1 seats', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('hands the seat purchase to billing with the seats this invitation needs', async () => {
+    const { calls } = page(seatState(seats({ activeUsers: 8, pendingInvitations: 2, licensedSeats: 10 })))
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite user' }))
+    const dialog = await screen.findByRole('dialog', { name: 'No free seats' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Upgrade plan' }))
+    expect(calls).toContain('navigate:buy-seats:1')
+  })
+
   it('keeps Invite disabled until the seats are known', async () => {
     page(ports({ org: { getSeatUsage: rs.fn(() => new Promise<never>(() => {})) } }))
     expect(await screen.findByRole('button', { name: 'Invite user' })).toBeDisabled()
