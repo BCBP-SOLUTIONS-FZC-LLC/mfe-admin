@@ -1,9 +1,15 @@
 # The local gateway for docker-compose.real.yml: Envoy in front of the real IAM services the admin remote can use
 # here. It stands in for the platform gateway, which authenticates and adds the tenant headers; Envoy passes
-# requests and headers through untouched. Listens on 8080 (published as 8090). Only these routes are forwarded;
-# anything else is a 404 here, as it would be at a gateway that does not route it.
+# requests through. Listens on 8080 (published as 8090). Only these routes are forwarded; anything else is a
+# 404 here, as it would be at a gateway that does not route it.
+#   /api/v1/public/...        -> org-membership   (PUB-1 tenant resolve; anonymous, no identity headers)
+#   /api/v1/me/...            -> org-membership   (P-35 session context)
 #   GET /api/v1/departments   -> catalog          (the department catalogue, E3)
 #   /api/v1/tenants/...       -> org-membership   (tenant, members, invitations, departments, seat usage, roles)
+# Identity: the platform gateway authenticates the JWT and injects x-user-id, x-tenant-id and x-tenant-roles. Here
+# Envoy injects fixed development values instead (it does not look at the token): the tenant and owner that the
+# `seed` service in docker-compose.real.yml creates. Edit them together with the seed. The services' own role
+# checks still run, so x-tenant-roles decides what the admin screens may do (`tenant_owner` here).
 # Not forwarded (no image in this stack): audit log, group mapping, user profiles (/users:batch), delegation.
 admin:
   address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }
@@ -28,10 +34,35 @@ static_resources:
                     - name: iam
                       domains: ['*']
                       routes:
+                        - match: { prefix: '/api/v1/public/' }
+                          route: { cluster: org_membership, timeout: 30s }
+                        - match: { prefix: '/api/v1/me/' }
+                          route: { cluster: org_membership, timeout: 30s }
+                          request_headers_to_add:
+                            - header: { key: x-tenant-id, value: '00000000-0000-4000-8000-000000000001' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: x-user-id, value: '00000000-0000-4000-8000-0000000000a1' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: x-tenant-roles, value: 'member,tenant_owner' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
                         - match: { path: '/api/v1/departments' }
                           route: { cluster: catalog, timeout: 30s }
+                          request_headers_to_add:
+                            - header: { key: x-tenant-id, value: '00000000-0000-4000-8000-000000000001' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: x-user-id, value: '00000000-0000-4000-8000-0000000000a1' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: x-tenant-roles, value: 'member,tenant_owner' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
                         - match: { prefix: '/api/v1/tenants/' }
                           route: { cluster: org_membership, timeout: 30s }
+                          request_headers_to_add:
+                            - header: { key: x-tenant-id, value: '00000000-0000-4000-8000-000000000001' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: x-user-id, value: '00000000-0000-4000-8000-0000000000a1' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: x-tenant-roles, value: 'member,tenant_owner' }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
                         - match: { prefix: '/' }
                           direct_response: { status: 404 }
   clusters:

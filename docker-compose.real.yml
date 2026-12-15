@@ -18,12 +18,17 @@
 # Ports: the gateway (Envoy, in front of the services) 8090 (IAM_PORT overrides; 8080 is Keycloak's) and the remote
 # 5006 (ADMIN_PORT overrides; stop `npm run dev` of this repo first, it uses the same port).
 #
-# Not done here yet: the services answer 401 ("Missing or invalid authentication headers") to a call without the
-# identity headers the platform gateway injects (x-tenant-id, x-tenant-roles, ...), and web-shell's dev server does
-# not add them for IAM. Envoy passes headers through untouched, and the databases are empty (no tenant, no members).
-# Verified: every container starts, `org-membership-migrate` exits 0, `/api/v1/tenants/...` and `/api/v1/departments`
-# reach their services (401), anything else is a 404 at the gateway. Next step is to inject the headers in
-# dev/envoy/envoy.real.yaml and seed a tenant.
+# Identity and data: the platform gateway would authenticate the JWT and inject x-tenant-id, x-user-id and
+# x-tenant-roles. Envoy injects fixed development values instead (dev/envoy/envoy.real.yaml; the token is not
+# looked at), and the one-shot `seed` service creates that tenant (slug `bcbp`, enterprise, owner
+# 00000000-0000-4000-8000-0000000000a1, realm `tenant-bcbp`) through the service's /internal routes
+# (dev/seed/seed-tenant.sh; a second `up` is a no-op). The tenant has the five system departments, the three role
+# labels and one active member (the owner), so the Users screen shows one member, named by its ID because
+# /users:batch has no service here. Sign in at web-shell as any user of the local Keycloak realm `tenant-bcbp`.
+# Verified from a clean start: the migration, the seed, PUB-1 (`bcbp` -> tenant-bcbp, dedicated), P-35, seat usage,
+# members, departments, roles, invitations and the catalogue all answer 200 through the gateway.
+#
+# Reset the data with `docker compose -f docker-compose.real.yml down -v`.
 services:
   # The built remote behind the image's own nginx config (SPA rule, CORS on remoteEntry.js, the CSP).
   # `npm run build` first; source maps in dist/ are not served. For the real image: docker build with
@@ -115,3 +120,13 @@ services:
       catalog:
         condition: service_started
     restart: unless-stopped
+
+  # One-shot: creates the development tenant the gateway's injected identity belongs to (dev/seed/seed-tenant.sh).
+  seed:
+    image: curlimages/curl:8.11.1
+    entrypoint: ['/bin/sh', '/seed-tenant.sh']
+    volumes:
+      - ./dev/seed/seed-tenant.sh:/seed-tenant.sh:ro
+    depends_on:
+      - org-membership
+    restart: 'no'
