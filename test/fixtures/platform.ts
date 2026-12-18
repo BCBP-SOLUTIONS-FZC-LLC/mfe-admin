@@ -15,10 +15,15 @@ export const OWNER: readonly Grant[] = [
   'manage:delegation-policy',
   'manage:sso',
   'read:audit',
+  'read:knowledge-collections',
+  'manage:collection-retention',
+  'read:collection-grants',
 ]
 /** An admin: members, delegation policy, SSO and audit, but not owner-only blocks. */
-export const ADMIN: readonly Grant[] = ['read:members', 'manage:members', 'manage:delegation-policy', 'manage:sso', 'read:audit']
+export const ADMIN: readonly Grant[] = ['read:members', 'manage:members', 'manage:delegation-policy', 'manage:sso', 'read:audit', 'read:knowledge-collections', 'manage:collection-retention', 'read:collection-grants']
 /** A plain member: may read the member list only. */
+/** A Tender Admin: reads knowledge collections but does not manage members, so E9 is not theirs here. */
+export const TENDER_ADMIN: readonly Grant[] = ['read:knowledge-collections', 'read:collection-grants']
 export const MEMBER: readonly Grant[] = ['read:members']
 
 /** A fresh SDK runtime (as createTestPlatform) with this remote's messages registered again. */

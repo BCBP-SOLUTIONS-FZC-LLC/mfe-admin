@@ -7,12 +7,13 @@ import audit from './locales/en/audit.json'
 import chrome from './locales/en.json'
 import departments from './locales/en/departments.json'
 import detail from './locales/en/detail.json'
+import knowledge from './locales/en/knowledge.json'
 import mappings from './locales/en/mappings.json'
 import settings from './locales/en/settings.json'
 import users from './locales/en/users.json'
 
 /** The English catalog: chrome, then each screen's keys (prefixed by the screen). */
-const en: Record<string, string> = { ...chrome, ...users, ...detail, ...departments, ...settings, ...audit, ...mappings }
+const en: Record<string, string> = { ...chrome, ...users, ...detail, ...departments, ...settings, ...audit, ...mappings, ...knowledge }
 
 /** Registers the catalogs with the SDK runtime (once per runtime; tests start a fresh one each). */
 export function registerMessages(): void {

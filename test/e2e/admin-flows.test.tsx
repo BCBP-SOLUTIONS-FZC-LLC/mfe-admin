@@ -322,3 +322,37 @@ describe('moving around the admin area', () => {
     expect(requests(/audit/)).toHaveLength(0)
   })
 })
+
+describe('knowledge collections (E9)', () => {
+  const ID = 'b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b01'
+  const seed = () => {
+    iam.state.collections = [
+      { id: ID, type: 'tender', tender_id: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', status: 'active', restricted: false, knowledge_level: 'L1', active_index_generation: 1, weight_override: null, promoted_from: null, tender_closed_at: null, record_version: 1, created_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-02T10:00:00Z' },
+    ]
+  }
+
+  it('lists the collections, creates a retention policy, then overwrites it after a fresh visit hits the 409', async () => {
+    seed()
+    openApp('/t/acme/admin/knowledge')
+    await userEvent.click(await screen.findByRole('link', { name: 'Open Tender documents collection' }, { timeout: 4000 }))
+    await userEvent.click(await screen.findByRole('tab', { name: 'Retention' }))
+    await userEvent.type(await screen.findByLabelText('Keep for (days)'), '365')
+    await userEvent.click(screen.getByRole('button', { name: 'Save retention' }))
+    expect(await screen.findByText(/Saved\. Retention isn't applied yet/)).toBeInTheDocument()
+    expect(iam.state.retention[ID]).toMatchObject({ retain_days: 365, record_version: 1 })
+
+    // A new visit has not read the policy (there is no route that does): the first save is refused with the version.
+    await userEvent.click(screen.getByRole('link', { name: 'Back to collections' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Open Tender documents collection' }))
+    await userEvent.click(await screen.findByRole('tab', { name: 'Retention' }))
+    await userEvent.type(await screen.findByLabelText('Keep for (days)'), '730')
+    await userEvent.click(screen.getByRole('button', { name: 'Save retention' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('A retention policy already exists (version 1). Overwrite it?')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Overwrite' }))
+    expect(await screen.findByText(/Saved\./)).toBeInTheDocument()
+    expect(iam.state.retention[ID]).toMatchObject({ retain_days: 730, record_version: 2 })
+    // Never any identity on the wire: the tenant is not in the path.
+    expect(requests(/\/collections/).every((r) => !r.includes('tenant-1'))).toBe(true)
+  })
+})

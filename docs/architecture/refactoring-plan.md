@@ -39,7 +39,7 @@ The constitution's structure against `src/` today. A folder is created when its 
 | `app/` bootstrap, providers, routes | Present (also `layouts/`, `styles/`) | None |
 | `presentation/` pages, features, components | Present | None |
 | `presentation/widgets/` | Absent | Create with the first composite widget that two pages share (none yet) |
-| `application/use-cases/` | **Done** (35, ADR 0004) | None |
+| `application/use-cases/` | **Done** (39, ADR 0004) | None |
 | `application/queries/` | Present (`keys`, `userBatcher`) | None |
 | `application/commands/`, `services/` | Absent | Create when an orchestration needs them; write flows (partial-failure retry) are the first candidates and go into the use case first |
 | `domain/` all five | Present | None |
@@ -56,7 +56,7 @@ Checked 2026-11-25 against `package.json` and the import graph:
 - No unused dependency remains: each is imported, or named by a config (Rsbuild, PostCSS, Tailwind, ESLint, TypeScript).
 - `happy-dom` is 21.x through `overrides` (Rstest's peer range says 20.x, which has open high advisories); `npm audit` reports 0.
 - Forbidden imports (React or browser APIs in `domain/` and `application/`, infrastructure from presentation) are caught by arch-lint and the layers test.
-- Watch: the SDK is `1.0.0-alpha.10` and Rstest is 0.x; upgrade the shell first on an SDK bump.
+- Watch: the SDK is `1.0.0-alpha.12` and Rstest is 0.x; upgrade the shell first on an SDK bump.
 
 ## 6. Migration roadmap
 

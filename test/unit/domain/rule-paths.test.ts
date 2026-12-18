@@ -2,6 +2,7 @@
 // only what the UI knows; the service re-checks all of them.
 import { describe, expect, it } from '@rstest/core'
 import {
+  planRetentionDays,
   AUDIT_PAGE,
   MAX_GROUP_NAME_BYTES,
   MAX_MAPPINGS,
@@ -535,5 +536,17 @@ describe('planAuditQuery (AL-1)', () => {
     expect(planAuditQuery({ entryTypes: [], to: '2026-11-01T00:00:00Z' }).ok).toBe(true)
     expect(failure(planAuditQuery({ entryTypes: [], from: 'yesterday' }))).toBe('range-invalid')
     expect(failure(planAuditQuery({ entryTypes: [], to: 'tomorrow' }))).toBe('range-invalid')
+  })
+})
+
+describe('planRetentionDays (E9, P-6)', () => {
+  it.each([['1', 1], ['365', 365], [' 30 ', 30], ['2147483647', 2147483647]])('accepts %j', (text, days) => {
+    expect(planRetentionDays(text)).toEqual({ ok: true, value: days })
+  })
+  it.each(['', 'abc', '1.5', '-3', '1e3', '12 days'])('refuses %j as not a number', (text) => {
+    expect(planRetentionDays(text)).toEqual({ ok: false, failure: 'days-not-a-number', at: 'retainDays' })
+  })
+  it.each(['0', '2147483648'])('refuses %j as out of range', (text) => {
+    expect(planRetentionDays(text)).toEqual({ ok: false, failure: 'days-out-of-range', at: 'retainDays' })
   })
 })

@@ -1,6 +1,6 @@
 // DEV ONLY: a mock IAM for looking at the admin screens with data in the real web-shell. It answers
 // what the shell would otherwise get from IAM: the workspace lookup (PUB-1), the session context (P-35)
-// and the six services the admin remote calls (the fake IAM from test/fixtures, seeded with
+// and the six IAM services the admin remote calls and the Retrieval & Generation collection calls (E9) (the fake IAM from test/fixtures, seeded with
 // sampleData.ts). Point web-shell's dev server at it:
 //
 //   npm run dev:mock-iam                          (this server, http://localhost:5090)

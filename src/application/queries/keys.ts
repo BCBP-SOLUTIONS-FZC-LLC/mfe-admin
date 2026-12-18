@@ -38,6 +38,10 @@ export function adminKeys(slug: string) {
     audit: (filter: ListParams = {}) => of('audit', 'list', filter),
     auditEntry: (id: string) => of('audit', 'one', id),
     auditExport: (id: string) => of('audit_exports', id),
+    /** E9: collections are their own prefix (a retention save refetches the one collection, not the list's grants). */
+    collections: (params: ListParams = {}) => of('knowledge_collections', 'list', params),
+    collection: (id: string) => of('knowledge_collections', 'one', id),
+    collectionGrants: (id: string, params: ListParams = {}) => of('collection_grants', id, params),
     /** One user profile, stored per ID so the pending tab, E2 and pickers share it (staleTime ~60 s). */
     user: (userId: string) => ['admin', slug, 'users', userId] as const,
   }

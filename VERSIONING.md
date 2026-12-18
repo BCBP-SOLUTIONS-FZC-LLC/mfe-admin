@@ -20,6 +20,6 @@ The contract, in full, is `docs/lld/mfe-admin-lld.md` §4:
 
 | mfe-admin | Container / manifest key | Platform packages | Needs web-shell |
 |---|---|---|---|
-| *next* (`main`) | `admin` | `1.0.0-alpha.10` | on alpha.10 (web-shell `0.5.0`), with the `/admin/*` route |
+| *next* (`main`) | `admin` | `1.0.0-alpha.12` | on alpha.12 (web-shell `0.7.1`), with the `/admin/*` route |
 
 See [CHANGELOG.md](CHANGELOG.md) for what each release changed.

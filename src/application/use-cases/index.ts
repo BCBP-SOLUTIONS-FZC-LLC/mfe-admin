@@ -4,6 +4,7 @@ import type { AuditPort } from '../../domain/repositories/AuditPort'
 import type { CatalogPort } from '../../domain/repositories/CatalogPort'
 import type { DelegationPolicyPort } from '../../domain/repositories/DelegationPolicyPort'
 import type { GroupMappingPort } from '../../domain/repositories/GroupMappingPort'
+import type { KnowledgePort } from '../../domain/repositories/KnowledgePort'
 import type { OrgMembershipPort } from '../../domain/repositories/OrgMembershipPort'
 import type { UserProfilePort } from '../../domain/repositories/UserProfilePort'
 import { GetTenantUseCase } from './GetTenantUseCase'
@@ -41,6 +42,10 @@ import { RequestAuditExportUseCase } from './RequestAuditExportUseCase'
 import { GetAuditExportUseCase } from './GetAuditExportUseCase'
 import { GetDelegationPolicyUseCase } from './GetDelegationPolicyUseCase'
 import { PutDelegationPolicyUseCase } from './PutDelegationPolicyUseCase'
+import { ListCollectionsUseCase } from './ListCollectionsUseCase'
+import { GetCollectionUseCase } from './GetCollectionUseCase'
+import { ListCollectionGrantsUseCase } from './ListCollectionGrantsUseCase'
+import { PutCollectionRetentionUseCase } from './PutCollectionRetentionUseCase'
 
 /** The repository ports the use cases are built over (the composition root supplies the adapters). */
 export interface AdminRepositories {
@@ -50,6 +55,7 @@ export interface AdminRepositories {
   readonly groupMapping: GroupMappingPort
   readonly audit: AuditPort
   readonly delegationPolicy: DelegationPolicyPort
+  readonly knowledge: KnowledgePort
 }
 
 export interface AdminUseCases {
@@ -88,6 +94,10 @@ export interface AdminUseCases {
   readonly getAuditExport: GetAuditExportUseCase
   readonly getDelegationPolicy: GetDelegationPolicyUseCase
   readonly putDelegationPolicy: PutDelegationPolicyUseCase
+  readonly listCollections: ListCollectionsUseCase
+  readonly getCollection: GetCollectionUseCase
+  readonly listCollectionGrants: ListCollectionGrantsUseCase
+  readonly putCollectionRetention: PutCollectionRetentionUseCase
 }
 
 export function createUseCases(ports: AdminRepositories): AdminUseCases {
@@ -127,5 +137,9 @@ export function createUseCases(ports: AdminRepositories): AdminUseCases {
     getAuditExport: new GetAuditExportUseCase(ports.audit),
     getDelegationPolicy: new GetDelegationPolicyUseCase(ports.delegationPolicy),
     putDelegationPolicy: new PutDelegationPolicyUseCase(ports.delegationPolicy),
+    listCollections: new ListCollectionsUseCase(ports.knowledge),
+    getCollection: new GetCollectionUseCase(ports.knowledge),
+    listCollectionGrants: new ListCollectionGrantsUseCase(ports.knowledge),
+    putCollectionRetention: new PutCollectionRetentionUseCase(ports.knowledge),
   }
 }

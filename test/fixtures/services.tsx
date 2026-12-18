@@ -78,6 +78,7 @@ export function withServices(overrides: Partial<AdminServices> = {}) {
     groupMapping: unwired('groupMapping'),
     audit: unwired('audit'),
     delegationPolicy: unwired('delegationPolicy'),
+    knowledge: unwired('knowledge'),
     ...overrides,
   }
   const client = testQueryClient()

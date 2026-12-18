@@ -185,5 +185,23 @@ export function seedSampleWorkspace(iam: FakeIamCore): void {
   s.exports.set('ex-ready', { polls: 5 })
   s.exports.set('ex-running', { polls: 1 })
   s.exports.set('ex-waiting', { polls: 0 })
+  // Retrieval & Generation (E9): a mix of collection types and states, one restricted tender with grants.
+  const col = (id: string, type: string, o: Json = {}): Json => ({
+    id, type, tender_id: `0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c${id.slice(-2)}`, status: 'active', restricted: false, knowledge_level: 'L1', active_index_generation: 3,
+    weight_override: null, promoted_from: null, tender_closed_at: null, record_version: 1, created_at: day(-30), updated_at: day(-2), ...o,
+  })
+  s.collections = [
+    col('b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b01', 'tender', { restricted: true }),
+    col('b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b02', 'tender', { active_index_generation: null, status: 'provisioning' }),
+    col('b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b03', 'tender', { status: 'frozen', tender_closed_at: day(-10) }),
+    col('b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b04', 'tenant', { weight_override: 0.9 }),
+    col('b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b05', 'reference'),
+    // Restricted, with no grants recorded yet: the Grants tab shows "not recorded yet" (as_of is null).
+    col('b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b06', 'tender', { restricted: true }),
+  ]
+  s.grants['b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b01'] = [
+    { subject_type: 'user', subject_id: 'u-omar', level: 'generate', projected_at: day(-1), expires_at: null, source: 'tender_acl' },
+    { subject_type: 'user', subject_id: 'u-priya', level: 'answer', projected_at: day(-1), expires_at: day(20), source: 'tender_acl' },
+  ]
   s.delegation = { max_duration_days: 60, review_window_days: 30, record_version: 3 }
 }
