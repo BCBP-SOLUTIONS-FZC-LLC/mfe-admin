@@ -10,6 +10,8 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+- **The remote uses web-shell's master CSS, and one shared look.** `src/app/styles/index.css` is now only Tailwind's entry (`@import 'tailwindcss'` and the shared `tailwind.config.js`); `aura.css`, `daisyAuraBridge.css`, the daisyUI plugin and the base rules are removed, because the Aura tokens, base and components come from web-shell's `src/shared/ui/index.css`. `tailwind.config.js` follows the shell's master (Inter Variable font, ink and message-colour tokens, `dash` shadow from `--shell-card-shadow`). The cards, drawers, filters and dialogs were restyled to match, and the filters' drawer has a header with a close button (new key `common.closeFilters`, in `en.json`). Files: `src/app/styles/`, `tailwind.config.js`, `Drawer`, `FilterDrawer`, the user and mapping cards, `AuditFilters`, `MemberFilters`, `en.json`. Tests: existing accessible names kept; `test/unit/app/dev-mock-iam.test.ts` updated. *(Previously: the remote shipped its own Aura tokens and all daisyUI themes, about 190 KB of CSS.)*
+
 - **Fuller mock IAM sample data (dev only):** three more members (an admin with no department, a member in three departments, one who is away), an expired invitation, 25 licensed seats, about 87 audit entries over 90 days across 18 entry types and all four kinds of actor, and `MOCK_IAM_COVERING` (default `u-bob`) so removing a covering member asks for a resolution. Every admin section now has data to page, filter and exercise.
 
 - **Mock IAM seats:** `MOCK_IAM_SEATS` (a number, `full` or `over`) sets the sample workspace's licensed seats, so Upgrade plan and the `/billing/seats?buy=<n>` hand-off can be seen against the mock (dev only).
