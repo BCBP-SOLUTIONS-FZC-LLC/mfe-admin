@@ -13,6 +13,7 @@ const PORTS: Record<keyof AdminRepositories, string> = {
   groupMapping: 'GroupMappingPort',
   audit: 'AuditPort',
   delegationPolicy: 'DelegationPolicyPort',
+  knowledge: 'KnowledgePort',
 }
 
 /** The operations a port declares, read from its source (so a new operation without a use case fails here). */

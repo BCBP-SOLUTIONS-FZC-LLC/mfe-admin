@@ -8,6 +8,10 @@
     "iam-delegation.yaml": "70cf6ed5201f156e4cd278bdd130ecfa772574dcd43e55546afcb543daec3cb6",
     "iam-group-mapping.yaml": "1981bc35bb1e90fe7f59f8c1a0517a42d42e13c250676372d0da6eaeff62fe3b",
     "iam-org-membership.yaml": "aca5fb1ffe4084f5d48ee2f1b56c0460686b5cca35837cddf535d63e3c7740d2",
-    "iam-user-profile.yaml": "5cede230004e94ec3b9403d47078830bb0d02511c7dbe577a98a33944afc38a4"
+    "iam-user-profile.yaml": "5cede230004e94ec3b9403d47078830bb0d02511c7dbe577a98a33944afc38a4",
+    "llm-retrieval-generation.yaml": "647f89c869501cb9d5ed392cb10d1fb0431bd11a52a6cdec4097543d3bc36c5a"
+  },
+  "otherSources": {
+    "llm-retrieval-generation.yaml": "LLM/llm-retrieval-generation/docs/swagger/swagger.yaml at 7182bf9 (OpenAPI 3.1; pinned 2026-12-18)"
   }
 }

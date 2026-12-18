@@ -11,6 +11,8 @@ import AuditExportsPage from '../../presentation/pages/AuditExportsPage'
 import AuditPage from '../../presentation/pages/AuditPage'
 import DepartmentsPage from '../../presentation/pages/DepartmentsPage'
 import GroupMappingsPage from '../../presentation/pages/GroupMappingsPage'
+import KnowledgeCollectionPage from '../../presentation/pages/KnowledgeCollectionPage'
+import KnowledgePage from '../../presentation/pages/KnowledgePage'
 import SettingsPage from '../../presentation/pages/SettingsPage'
 import UserDetailPage from '../../presentation/pages/UserDetailPage'
 import UsersPage from '../../presentation/pages/UsersPage'
@@ -46,6 +48,7 @@ const TITLES = {
   groupMappings: 'nav.groupMappings',
   settings: 'nav.settings',
   audit: 'nav.audit',
+  knowledge: 'nav.knowledge',
 } as const
 
 export function AdminRoutes() {
@@ -60,6 +63,8 @@ export function AdminRoutes() {
         <Route path="settings" element={<Section id="settings" template="/t/:slug/admin/settings" title={TITLES.settings}><SettingsPage /></Section>} />
         <Route path="audit" element={<Section id="audit" template="/t/:slug/admin/audit" title={TITLES.audit}><AuditPage /></Section>} />
         <Route path="audit/exports" element={<Section id="audit" template="/t/:slug/admin/audit/exports" title={TITLES.audit}><AuditExportsPage /></Section>} />
+        <Route path="knowledge" element={<Section id="knowledge" template="/t/:slug/admin/knowledge" title={TITLES.knowledge}><KnowledgePage /></Section>} />
+        <Route path="knowledge/:collectionId" element={<Section id="knowledge" template="/t/:slug/admin/knowledge/:collectionId" title={TITLES.knowledge}><KnowledgeCollectionPage /></Section>} />
         {/* An unknown nested path (an old bookmark, a typo) goes to the users list, not a blank page. */}
         <Route path="*" element={<Navigate to=".." relative="route" replace />} />
       </Route>

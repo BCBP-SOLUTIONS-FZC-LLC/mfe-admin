@@ -10,6 +10,7 @@ import type { AuditPort } from '../../domain/repositories/AuditPort'
 import type { CatalogPort } from '../../domain/repositories/CatalogPort'
 import type { DelegationPolicyPort } from '../../domain/repositories/DelegationPolicyPort'
 import type { GroupMappingPort } from '../../domain/repositories/GroupMappingPort'
+import type { KnowledgePort } from '../../domain/repositories/KnowledgePort'
 import type { OrgMembershipPort } from '../../domain/repositories/OrgMembershipPort'
 import type { UserProfilePort } from '../../domain/repositories/UserProfilePort'
 
@@ -28,6 +29,7 @@ export interface AdminServices {
   readonly groupMapping: GroupMappingPort
   readonly audit: AuditPort
   readonly delegationPolicy: DelegationPolicyPort
+  readonly knowledge: KnowledgePort
 }
 
 const ServicesContext = createContext<AdminServices | undefined>(undefined)
@@ -49,9 +51,9 @@ export function useAdminServices(): AdminServices {
 
 /** The application layer's use cases, built over the injected ports (one set per provided services object). */
 export function useAdminUseCases(): AdminUseCases {
-  const { orgMembership, userProfile, catalog, groupMapping, audit, delegationPolicy } = useAdminServices()
+  const { orgMembership, userProfile, catalog, groupMapping, audit, delegationPolicy, knowledge } = useAdminServices()
   return useMemo(
-    () => createUseCases({ orgMembership, userProfile, catalog, groupMapping, audit, delegationPolicy }),
-    [orgMembership, userProfile, catalog, groupMapping, audit, delegationPolicy],
+    () => createUseCases({ orgMembership, userProfile, catalog, groupMapping, audit, delegationPolicy, knowledge }),
+    [orgMembership, userProfile, catalog, groupMapping, audit, delegationPolicy, knowledge],
   )
 }

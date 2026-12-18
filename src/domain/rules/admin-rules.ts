@@ -389,6 +389,22 @@ export function planDelegationPolicy(p: DelegationPolicy): Planned<DelegationPol
   return ok({ maxDurationDays: p.maxDurationDays, reviewWindowDays: p.reviewWindowDays })
 }
 
+// ── Knowledge collection retention (E9, P-6) ───────────────────────────────────────────────────
+
+export type RetentionFailure = 'days-not-a-number' | 'days-out-of-range'
+
+/** R&G takes `retain_days` as a whole number from 1 to 2 147 483 647. */
+export const RETENTION_DAYS = { min: 1, max: 2_147_483_647 } as const
+
+/** The days field is text: it must be a whole number in range. `at` is always `retainDays`. */
+export function planRetentionDays(text: string): Planned<number, RetentionFailure> {
+  const trimmed = text.trim()
+  if (!/^\d+$/.test(trimmed)) return refuse('days-not-a-number', 'retainDays')
+  const days = Number(trimmed)
+  if (days < RETENTION_DAYS.min || days > RETENTION_DAYS.max) return refuse('days-out-of-range', 'retainDays')
+  return ok(days)
+}
+
 // ── Audit search (E7, AL-1) ────────────────────────────────────────────────────────────────────
 
 export type AuditQueryFailure = 'range-inverted' | 'range-invalid' | 'page-too-large' | 'page-too-small' | 'one-entry-type-only'

@@ -35,13 +35,20 @@ screen → the domain rule first (`planInvitation`, `planRoleChange`, `planGroup
 
 Department-and-level saves write two full lists in order (departments, then levels). If the second write fails after the first went through, the screen says which part saved and the Retry sends only the rest (`skipDepartments`). Role mappings are one list. A non-owner is refused only for changing owner rows.
 
+## Retention save (E9, Retrieval & Generation)
+
+`RetentionTab` → `planRetentionDays` (a whole number, 1 to 2147483647) → `usePutRetention` (`useTrackedMutation`, action `save_collection_retention`) → `putCollectionRetention` → `PUT /v1/collections/:id/retention`. R&G has no route that reads the policy, so the form starts empty and the first save sends no `record_version` (`201`, created). The returned `record_version` is kept for the next save in the mount.
+- `409 OPTIMISTIC_LOCK_CONFLICT` (the existing version as `recordVersion`): the session's version is dropped and an Overwrite question opens. It says what will be written (days and legal hold) and that an existing hold is replaced; Overwrite resends with that version, Cancel sends nothing. A conflict with no version is shown as an error.
+- `409 COLLECTION_FROZEN` / `410 COLLECTION_PURGING`: the message, and the collection is read again so the form turns read-only. The shared reference library (`403 GRANT_LEVEL_INSUFFICIENT`) is read-only from the start. `403 FORBIDDEN` also refreshes the session context.
+- After a save: "Saved. Retention isn't applied yet" while `applied` is `false`. Legal hold asks before it turns on.
+
 ## Gateway step-up
 
 Reset MFA (and any gateway-guarded action later) uses the SDK's `useStepUp()`: when `stepUp.needed` (the login is older than the freshness window), confirming starts `stepUp.reauthenticate()` first and records `iam_admin_step_up_requests_total`; the SDK saves drafts and redirects, and the user returns and acts again. If the call is sent anyway and the gateway answers `403 DENY_MFA_STALE` (`problems.isMfaStale`), the dialog offers the same step-up. The remote never reads tokens.
 
 ## Session refresh
 
-`useSessionRefresh` is the SDK's `useRefreshSessionContext()`. It runs after a successful P-28 on the caller's own user and on `403 DENY_ROLE_INSUFFICIENT` (never retried in a loop). The shell reloads P-35 and re-renders every consumer (`useHasPermission`, `useReadOnly`, the sections list). The shell also refreshes on focus (at most once a minute). A failed refresh keeps the old hints.
+`useSessionRefresh` is the SDK's `useRefreshSessionContext()`. It runs after a successful P-28 on the caller's own user and on a write refused with `403 DENY_ROLE_INSUFFICIENT` (or R&G's plain `403 FORBIDDEN`) (never retried in a loop). The shell reloads P-35 and re-renders every consumer (`useHasPermission`, `useReadOnly`, the sections list). The shell also refreshes on focus (at most once a minute). A failed refresh keeps the old hints.
 
 ## Audit search and exports
 

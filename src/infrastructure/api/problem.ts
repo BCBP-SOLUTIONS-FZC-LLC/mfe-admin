@@ -64,6 +64,13 @@ const MESSAGE_KEYS: Readonly<Record<string, string>> = {
   CATALOG_SERVICE_UNAVAILABLE: NOTHING_CHANGED,
   CATALOG_UNAVAILABLE: NOTHING_CHANGED,
   DB_UNAVAILABLE: NOTHING_CHANGED,
+  FORBIDDEN: 'errors.noPermission',
+  GRANT_LEVEL_INSUFFICIENT: 'errors.referenceCollection',
+  COLLECTION_NOT_FOUND: 'errors.collectionNotFound',
+  COLLECTION_FROZEN: 'errors.collectionFrozen',
+  COLLECTION_PURGING: 'errors.collectionPurging',
+  SCOPE_STORE_UNAVAILABLE: 'errors.scopeUnavailable',
+  REQUEST_TIMEOUT: 'errors.collectionsTimeout',
   DENY_ROLE_INSUFFICIENT: 'errors.noPermission',
   DENY_TENANT_READ_ONLY: 'errors.readOnly',
   DENY_MFA_STALE: 'errors.mfaStale',
@@ -85,7 +92,8 @@ export function problemMessageKey(error: unknown): string | undefined {
 
 /** Whether a failed call is the gateway telling us our permission hints are stale (refresh P-35, LLD §15 #15). */
 export function isRoleDenied(error: unknown): boolean {
-  return isProblemError(error) && gatewayDenyCode(error) === 'DENY_ROLE_INSUFFICIENT'
+  // R&G answers its own role check with a plain `403 FORBIDDEN` (no gateway deny code): the hints are just as stale.
+  return isProblemError(error) && (gatewayDenyCode(error) === 'DENY_ROLE_INSUFFICIENT' || error.errorCode?.toUpperCase() === 'FORBIDDEN')
 }
 
 /** Whether a failed call needs the user to confirm MFA again before it can run. */
@@ -102,7 +110,8 @@ export function isConflict(error: unknown): boolean {
 /** The conflict's current version, from the problem body's `record_version` extension (IAM-UX-9). */
 export function currentRecordVersion(error: unknown): number | undefined {
   if (!isProblemError(error)) return undefined
-  const v = error.extensions['record_version']
+  // IAM names the extension `record_version`, R&G `recordVersion` (camelCase).
+  const v = error.extensions['record_version'] ?? error.extensions['recordVersion']
   return typeof v === 'number' ? v : undefined
 }
 

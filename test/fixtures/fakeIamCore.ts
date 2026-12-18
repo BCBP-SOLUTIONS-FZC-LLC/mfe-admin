@@ -1,4 +1,4 @@
-// A fake IAM at the HTTP level: the six services the admin remote calls, answering in the Swagger's own
+// A fake IAM at the HTTP level: the six IAM services the admin remote calls, and R&G's collection calls (E9), answering in the Swagger's own
 // shape (snake_case, problem+json errors) from in-memory state. The e2e tests run the whole App against
 // it, so the adapters, the mappers and the screens are exercised together. Each handler is small and
 // follows what the service documents; a test injects a failure with `failNext`.
@@ -39,6 +39,10 @@ export function createFakeIamCore() {
       { role_code: 'approver', display_name: 'Director', record_version: 1 },
     ] as Json[],
     delegation: { max_duration_days: 90, review_window_days: 90, record_version: 1 } as Json,
+    // Retrieval & Generation (E9): the collections in scope, a restricted collection's grants, and the retention policies saved so far.
+    collections: [] as Json[],
+    grants: {} as Record<string, Json[]>,
+    retention: {} as Record<string, Json>,
     mappings: {
       departments: [{ keycloak_group_name: 'eng', department_id: 'd-eng' }],
       levels: [{ keycloak_group_name: 'eng', role_code: 'reviewer' }],
@@ -213,6 +217,40 @@ export function createFakeIamCore() {
       }
     }
     if (key === 'GET /api/v1/departments') return ok({ items: s.catalog })
+    if (key === 'GET /api/v1/collections') {
+      // R&G clamps the page size to its maximum (500).
+      const limit = Math.min(Number(query.get('limit') ?? 100), 500)
+      const offset = Number(query.get('offset') ?? 0)
+      return ok({ collections: s.collections.slice(offset, offset + limit), limit, offset })
+    }
+    if ((m = path.match(/^\/api\/v1\/collections\/([^/]+)(\/grants|\/retention)?$/))) {
+      const c = s.collections.find((x) => x['id'] === m![1])
+      // Absent and ungranted look the same.
+      if (!c) return problem(404, 'COLLECTION_NOT_FOUND')
+      if (!m[2] && method === 'GET') return ok(c)
+      if (m[2] === '/grants' && method === 'GET') {
+        const entries = s.grants[m[1]!] ?? []
+        const limit = Math.min(Number(query.get('limit') ?? 100), 500)
+        const offset = Number(query.get('offset') ?? 0)
+        // `as_of` is null until R&G has recorded an overlay answer for the collection.
+        return ok({ entries: entries.slice(offset, offset + limit), projection_freshness: { as_of: entries.length ? new Date().toISOString() : null, bound_seconds: 60 }, authoritative: false, limit, offset })
+      }
+      if (m[2] === '/retention' && method === 'PUT') {
+        // The shared reference library is not the tenant's to change.
+        if (c['type'] === 'reference') return problem(403, 'GRANT_LEVEL_INSUFFICIENT')
+        const days = body['retain_days']
+        if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > 2147483647 || (body['legal_hold'] !== undefined && typeof body['legal_hold'] !== 'boolean')) return problem(400, 'VALIDATION_FAILED')
+        if (c['status'] === 'frozen') return problem(409, 'COLLECTION_FROZEN')
+        if (c['status'] === 'purging') return problem(410, 'COLLECTION_PURGING')
+        const current = s.retention[m[1]!]
+        const sent = body['record_version']
+        if (current && sent !== current['record_version']) return problem(409, 'OPTIMISTIC_LOCK_CONFLICT', { recordVersion: current['record_version'] })
+        if (!current && sent !== undefined && sent !== null) return problem(409, 'OPTIMISTIC_LOCK_CONFLICT')
+        const next = { collection_id: m[1], retain_days: body['retain_days'], legal_hold: body['legal_hold'] ?? false, record_version: ((current?.['record_version'] as number | undefined) ?? 0) + 1, updated_at: new Date().toISOString(), applied: false }
+        s.retention[m[1]!] = next
+        return ok(next, current ? 200 : 201)
+      }
+    }
     if (key === 'GET /api/v1/delegations/settings') return ok(s.delegation)
     if (key === 'PUT /api/v1/delegations/settings') {
       Object.assign(s.delegation, body, { record_version: (s.delegation['record_version'] as number) + 1 })
