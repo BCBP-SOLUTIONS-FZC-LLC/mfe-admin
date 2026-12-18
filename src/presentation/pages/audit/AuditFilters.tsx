@@ -54,12 +54,13 @@ export default function AuditFilters({ filter, onApply }: { filter: AuditFilter;
   return (
     <form
       aria-label={t('audit.filters')}
-      className="flex flex-1 flex-col gap-6"
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault()
         apply()
       }}
     >
+      <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
       <div className={group}>
         <p className={legend}>{t('audit.filter.group.time')}</p>
         <label className={field} htmlFor={`${id}-from`}>
@@ -124,12 +125,14 @@ export default function AuditFilters({ filter, onApply }: { filter: AuditFilter;
           <input id={`${id}-source`} className={input} value={sourceService} onChange={(e) => setSourceService(e.target.value)} />
         </label>
       </div>
-      <div className="sticky bottom-0 -mx-6 mt-auto flex items-end gap-2 border-t border-aura-border bg-aura-surface px-6 pt-4">
-        <button type="submit" className={btnPrimary}>
-          {t('audit.filter.apply')}
-        </button>
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-aura-border px-5 py-4">
         <button type="button" className={btnOutline} onClick={clear}>
           {t('audit.filter.clear')}
+        </button>
+        <button type="submit" className={btnPrimary}>
+          {t('audit.filter.apply')}
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       </div>
     </form>

@@ -67,7 +67,7 @@ export default function RolesCard({ member, access, ownerCount, saved, onSaved, 
       <h2 id="roles-title" className="text-lg font-semibold">
         {t('detail.roles.title')}
       </h2>
-      <p className="text-sm text-base-content/70">{t('detail.roles.hint')}</p>
+      <p className="text-sm text-aura-muted">{t('detail.roles.hint')}</p>
       {TENANT_ROLES.map((role) => (
         <label key={role} className="flex items-center gap-2">
           <input type="checkbox" className="checkbox checkbox-sm" checked={roles.has(role)} disabled={!editable || (ownerOnly(role) && !access.canManageAdminRoles)} onChange={() => toggle(role)} />
@@ -75,12 +75,12 @@ export default function RolesCard({ member, access, ownerCount, saved, onSaved, 
         </label>
       ))}
       {invalid && (
-        <p role="alert" className="text-error">
+        <p role="alert" className="text-status-error">
           {t(FAILURE_KEYS[invalid])}
         </p>
       )}
       {setRoles.isError && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-error">
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-status-error">
           <span>{problemText(setRoles.error)}</span>
           <ProblemDetails error={setRoles.error} />
         </div>

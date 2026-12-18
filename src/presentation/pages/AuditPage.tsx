@@ -11,7 +11,7 @@ import { auditFilterFromEntries, auditFilterToEntries, type AuditFilter } from '
 import { APP_ID } from '../../shared/constants/app'
 import LoadFailed from '../components/LoadFailed'
 import ProblemDetails from '../components/ProblemDetails'
-import { btnOutline, btnPrimary } from '../components/styles'
+import { btnAccent, btnOutline } from '../components/styles'
 import { useAdminAccess } from '../features/access/useAdminAccess'
 import { useAuditSearch, useRequestExport } from '../features/audit/useAudit'
 import { useProblemText } from '../features/useProblemText'
@@ -75,7 +75,7 @@ export default function AuditPage() {
           <Link to="/admin/audit/exports" className={`${btnOutline} no-underline`}>
             {t('audit.exports')}
           </Link>
-          <button type="button" className={btnPrimary} disabled={exportJob.isPending || exportRangeInvalid} onClick={() => exportJob.mutate(filter, { onSuccess: () => navigate('/admin/audit/exports', { state: { started: true } }) })}>
+          <button type="button" className={btnAccent} disabled={exportJob.isPending || exportRangeInvalid} onClick={() => exportJob.mutate(filter, { onSuccess: () => navigate('/admin/audit/exports', { state: { started: true } }) })}>
             {exportJob.isPending ? t('audit.export.starting') : t('audit.export')}
           </button>
         </div>

@@ -8,7 +8,7 @@ import { OWNER, TENANT_ROLES, type TenantRole } from '../../../domain/vocabulary
 import { APP_ID } from '../../../shared/constants/app'
 import ConflictDialog from '../../components/ConflictDialog'
 import ProblemDetails from '../../components/ProblemDetails'
-import { btnOutline, btnPrimary, card, input } from '../../components/styles'
+import { btnDangerSm, btnOutline, btnPrimary, card, input } from '../../components/styles'
 import { roleKey } from '../../components/identity/RoleBadge'
 import type { AdminAccess } from '../../features/access/useAdminAccess'
 import { useSaveTenantRoleMappings } from '../../features/mappings/useGroupMappings'
@@ -75,7 +75,7 @@ export default function RoleMappings({ current, access, saved, onSaved, onEdit, 
               <span className="flex items-center gap-1.5 text-xs text-aura-muted"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>{t('mappings.role.ownerRow')}</span>
             ) : (
               editable && (
-                <button type="button" className={`${btnOutline} justify-self-start`} aria-label={`${t('mappings.role.remove')} ${index + 1}`} onClick={() => (onEdit(), save.reset(), setRows((rs) => rs.filter((x) => x.key !== r.key)))}>
+                <button type="button" className={`${btnDangerSm} justify-self-start`} aria-label={`${t('mappings.role.remove')} ${index + 1}`} onClick={() => (onEdit(), save.reset(), setRows((rs) => rs.filter((x) => x.key !== r.key)))}>
                   {t('mappings.role.remove')}
                 </button>
               )

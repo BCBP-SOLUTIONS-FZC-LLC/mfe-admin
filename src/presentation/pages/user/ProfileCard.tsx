@@ -53,10 +53,10 @@ export default function ProfileCard({ user, access, saved, onSaved, onEdit, onRe
         {t('detail.profile.title')}
       </h2>
       <p>
-        <span className="text-base-content/70">{t('detail.profile.email')}: </span>
+        <span className="text-aura-muted">{t('detail.profile.email')}: </span>
         {user.email}
       </p>
-      {user.source === 'federated' && <p className="text-sm text-base-content/70">{t('detail.profile.directoryNote')}</p>}
+      {user.source === 'federated' && <p className="text-sm text-aura-muted">{t('detail.profile.directoryNote')}</p>}
       <label className="flex flex-col gap-1" htmlFor={`${id}-name`}>
         {t('detail.profile.name')}
         <input id={`${id}-name`} className="input" value={displayName} disabled={!editable} onChange={(e) => (onEdit(), setDisplayName(e.target.value))} />
@@ -66,12 +66,12 @@ export default function ProfileCard({ user, access, saved, onSaved, onEdit, onRe
         <input id={`${id}-title-input`} className="input" value={jobTitle} disabled={!editable} onChange={(e) => (onEdit(), setJobTitle(e.target.value))} />
       </label>
       {invalid && (
-        <p role="alert" className="text-error">
+        <p role="alert" className="text-status-error">
           {t(FAILURE_KEYS[invalid])}
         </p>
       )}
       {update.isError && !problems.isConflict(update.error) && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-error">
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-status-error">
           <span>{problemText(update.error)}</span>
           <ProblemDetails error={update.error} />
         </div>

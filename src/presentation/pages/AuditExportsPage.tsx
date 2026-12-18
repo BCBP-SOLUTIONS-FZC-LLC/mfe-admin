@@ -7,7 +7,7 @@ import { isProblemError } from '@bcbp-solutions-fzc-llc/frontend-sdk/problem'
 import { Link, useLocation } from 'react-router-dom'
 import { APP_ID } from '../../shared/constants/app'
 import { Pill, type Tone } from '../components/identity/MemberBadges'
-import { btnOutline, btnPrimary, card } from '../components/styles'
+import { btnDangerSm, btnOutline, btnPrimary, card } from '../components/styles'
 import { useExportJob, useExportJobs } from '../features/audit/useAudit'
 import { useProblemText } from '../features/useProblemText'
 
@@ -59,7 +59,7 @@ function ExportRow({ exportId, onRemove }: { exportId: string; onRemove: () => v
         <button type="button" className={btnOutline} disabled={job.isFetching} onClick={() => void job.refetch()}>
           {t('exports.refresh')}
         </button>
-        <button type="button" className={btnOutline} onClick={onRemove}>
+        <button type="button" className={btnDangerSm} onClick={onRemove}>
           {t('exports.remove')}
         </button>
       </div>
