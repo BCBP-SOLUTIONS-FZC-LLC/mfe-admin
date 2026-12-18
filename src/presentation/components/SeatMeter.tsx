@@ -28,9 +28,9 @@ export default function SeatMeter({ usage, onUpgrade }: { usage: SeatUsage; onUp
           aria-valuemin={0}
           aria-valuemax={usage.licensedSeats}
           aria-valuenow={Math.min(used, usage.licensedSeats)}
-          className="flex h-2.5 w-full overflow-hidden rounded-full bg-aura-hover"
+          className="flex h-2 w-full overflow-hidden rounded-full bg-aura-hover"
         >
-          <span className={`h-full ${state === 'room' ? 'bg-aura-primary' : 'bg-aura-accent-coral'}`} style={{ width: percent(usage.activeUsers) }} />
+          <span className={`h-full ${state === 'room' ? 'bg-[linear-gradient(90deg,#ff4fa3,#8b5cf6)]' : 'bg-red-500'}`} style={{ width: percent(usage.activeUsers) }} />
           <span className="h-full bg-aura-secondary/60" style={{ width: percent(usage.pendingInvitations) }} />
         </div>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-aura-muted">

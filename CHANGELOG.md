@@ -10,6 +10,8 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+- **Fuller mock IAM sample data (dev only):** three more members (an admin with no department, a member in three departments, one who is away), an expired invitation, 25 licensed seats, about 87 audit entries over 90 days across 18 entry types and all four kinds of actor, and `MOCK_IAM_COVERING` (default `u-bob`) so removing a covering member asks for a resolution. Every admin section now has data to page, filter and exercise.
+
 - **Mock IAM seats:** `MOCK_IAM_SEATS` (a number, `full` or `over`) sets the sample workspace's licensed seats, so Upgrade plan and the `/billing/seats?buy=<n>` hand-off can be seen against the mock (dev only).
 
 - **OWASP Dependency-Check in CI.** New `Validate / Dependencies` workflow (`validate-dependencies.yml`), as in mfe-workflow-designer: Dependency-Check 12.1.3 (pinned, SHA-256 checked) scans the production dependencies in `package-lock.json` and blocks at CVSS 7 or higher. It runs in CI and release, gates the image push and the release build, and needs the `NVD_API_KEY` secret. Suppressions only in `config/dependency-check-suppressions.xml`, with reason, owner and expiry.

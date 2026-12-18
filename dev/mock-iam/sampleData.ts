@@ -30,6 +30,9 @@ const PEOPLE: {
   { id: 'u-yuki', name: 'Yuki Tanaka', title: 'Cost Engineer', source: 'federated', availability: 'available', roles: [], depts: [['d-eng', 'reviewer']] },
   { id: 'u-fatima', name: 'Fatima Zahra', source: 'local', availability: 'busy', roles: [], depts: [], profileStatus: 'disabled' },
   { id: 'u-ivan', name: 'Ivan Petrov', title: 'Site Engineer', source: 'local', availability: 'available', roles: [], depts: [['d-qa', 'preparator']] },
+  { id: 'u-hana', name: 'Hana Suzuki', title: 'Document Controller', source: 'federated', availability: 'available', roles: ['tenant_admin', 'tender_admin'], depts: [] },
+  { id: 'u-diego', name: 'Diego Morales', title: 'Quantity Surveyor', source: 'local', availability: 'busy', roles: [], depts: [['d-eng', 'preparator'], ['d-plan', 'preparator'], ['d-proc', 'preparator']] },
+  { id: 'u-aisha', name: 'Aisha Rahman', title: 'Contracts Manager', source: 'federated', availability: 'ooo', roles: [], depts: [['d-legal', 'approver'], ['d-proc', 'reviewer']] },
   { id: 'u-grace', name: 'Grace Okafor', title: 'Commercial Manager', source: 'federated', availability: 'available', roles: ['tender_admin'], depts: [['d-proc', 'reviewer'], ['d-legal', 'preparator']] },
 ]
 
@@ -38,7 +41,7 @@ export const SAMPLE_EXPORT_IDS = ['ex-ready', 'ex-running', 'ex-waiting'] as con
 
 export function seedSampleWorkspace(iam: FakeIamCore): void {
   const s = iam.state
-  s.tenant = { ...s.tenant, name: 'Acme Construction', slug: 'bcbp', plan: 'enterprise', licensed_seats: 20, record_version: 4 }
+  s.tenant = { ...s.tenant, name: 'Acme Construction', slug: 'bcbp', plan: 'enterprise', licensed_seats: 25, record_version: 4 }
 
   s.members = PEOPLE.map((p, i) => ({
     user_id: p.id,
@@ -67,6 +70,8 @@ export function seedSampleWorkspace(iam: FakeIamCore): void {
     { invitation_id: 'inv-1', email: 'rashid.m@acme-construction.com', full_name: 'Rashid Mansour', initial_tenant_roles: ['tender_admin'], invited_by: 'u-omar', created_at: day(-2), expires_at: day(5), record_version: 1, status: 'pending' },
     { invitation_id: 'inv-2', email: 'elena.v@acme-construction.com', full_name: 'Elena Vasquez', initial_tenant_roles: [], invited_by: 'u-ada', created_at: day(-5), expires_at: day(2), record_version: 1, status: 'pending' },
     { invitation_id: 'inv-3', email: 'kwame.a@acme-construction.com', full_name: 'Kwame Asante', initial_tenant_roles: ['tenant_admin'], invited_by: 'u-ada', created_at: day(-1), expires_at: day(6), record_version: 1, status: 'pending' },
+    // Past its expiry: the list shows it as expired and offers a new invitation.
+    { invitation_id: 'inv-4', email: 'olu.b@acme-construction.com', full_name: 'Olu Bankole', initial_tenant_roles: [], invited_by: 'u-omar', created_at: day(-12), expires_at: day(-5), record_version: 1, status: 'pending' },
   ]
 
   const dept = (id: string, code: string, name: string, system = false, active = true, v = 1): Json => ({ department_id: id, code, name, is_active: active, is_system: system, record_version: v })
@@ -130,6 +135,53 @@ export function seedSampleWorkspace(iam: FakeIamCore): void {
     { ...ev(11, -0.5, 'u-bob', 'login.success', 'auth.login.success', { type: 'session', id: 's-7' }, {}), ip_address: '203.0.113.24', trace_id: '4bf92f3577b34da6a3ce929d0e0e4736', retention_tier: 'access_90d' },
     { ...ev(12, -8, 'u-ada', 'delegation.policy_updated', 'delegation.policy_updated', { type: 'tenant', id: 'tenant-1' }, { max_duration_days: 60 }), ip_address: '198.51.100.9', trace_id: 'c8d1b4aa6f2e4c1f9d7e3b2a1f0e9d8c', retention_tier: 'compliance_7y' },
   )
+  // Older history so the log pages, filters and the date range have something to show: about 60 more entries
+  // over 90 days, covering every entry type the screens know, with the service accounts and the system actor too.
+  const actors = ['u-ada', 'u-omar', 'u-priya', 'u-grace', 'u-hana']
+  const people = PEOPLE.map((p) => p.id)
+  const templates: { action: string; type: string; target: (n: number) => Json; meta?: (n: number) => Json }[] = [
+    { action: 'member.invited', type: 'invitation.created', target: (n) => ({ type: 'invitation', id: `inv-old-${n}` }), meta: (n) => ({ email: `new.hire${n}@acme-construction.com` }) },
+    { action: 'invitation.revoked', type: 'invitation.revoked', target: (n) => ({ type: 'invitation', id: `inv-old-${n}` }) },
+    { action: 'invitation.accepted', type: 'invitation.accepted', target: (n) => ({ type: 'invitation', id: `inv-old-${n}` }) },
+    { action: 'member.suspended', type: 'membership.suspended', target: (n) => ({ type: 'member', id: people[n % people.length] }), meta: () => ({ reason: 'long leave' }) },
+    { action: 'member.reactivated', type: 'membership.reactivated', target: (n) => ({ type: 'member', id: people[n % people.length] }) },
+    { action: 'roles.changed', type: 'membership.roles_changed', target: (n) => ({ type: 'member', id: people[n % people.length] }), meta: () => ({ added: ['tender_admin'], removed: [] }) },
+    { action: 'member.department_assigned', type: 'membership.department_assigned', target: (n) => ({ type: 'member', id: people[n % people.length] }), meta: () => ({ department: 'Planning', level: 'preparator' }) },
+    { action: 'member.department_removed', type: 'membership.department_removed', target: (n) => ({ type: 'member', id: people[n % people.length] }), meta: () => ({ department: 'Finance' }) },
+    { action: 'config.department.renamed', type: 'config.department.changed', target: (n) => ({ type: 'department', id: ['d-qa', 'd-hse', 'd-plan'][n % 3] }), meta: () => ({ from: 'Quality', to: 'QA / QC' }) },
+    { action: 'role_label.renamed', type: 'config.role_label.changed', target: (n) => ({ type: 'role_label', id: ['preparator', 'reviewer', 'approver'][n % 3] }), meta: () => ({ from: 'Staff', to: 'Engineer' }) },
+    { action: 'settings.updated', type: 'config.tenant_setting.changed', target: () => ({ type: 'tenant', id: 'tenant-1' }), meta: (n) => ({ changed: [['default_locale'], ['mfa_freshness_seconds'], ['local_accounts_enabled']][n % 3] }) },
+    { action: 'config.group_mapping.saved', type: 'config.group_mapping.saved', target: (n) => ({ type: 'group_mapping', id: ['departments', 'levels', 'tenant_roles'][n % 3] }) },
+    { action: 'delegation.policy_updated', type: 'delegation.policy_updated', target: () => ({ type: 'tenant', id: 'tenant-1' }), meta: (n) => ({ max_duration_days: [30, 60, 90][n % 3] }) },
+  ]
+  for (let n = 0; n < 60; n++) {
+    const t = templates[n % templates.length]!
+    s.audit.push(ev(100 + n, -(n * 1.4 + 3), actors[n % actors.length]!, t.action, t.type, t.target(n), t.meta?.(n) ?? {}))
+  }
+  // Access entries: the 90-day tier carries the caller's address and trace, and not every actor is a person.
+  for (let n = 0; n < 12; n++) {
+    const failed = n % 3 === 0
+    s.audit.push({
+      id: `ev-access-${n}`,
+      occurred_at: day(-(n * 2.3 + 0.2)),
+      actor: n % 5 === 4 ? { id: 'anonymous', type: 'anonymous', display: 'unknown' } : who(people[(n * 3) % people.length]!),
+      action: failed ? 'login.failure' : 'login.success',
+      entry_type: failed ? 'auth.login.failure' : 'auth.login.success',
+      target: { type: 'session', id: `s-${20 + n}` },
+      source_service: 'keycloak-events',
+      metadata: failed ? { reason: 'invalid_credentials' } : {},
+      ip_address: `203.0.113.${10 + n}`,
+      trace_id: `4bf92f3577b34da6a3ce929d0e0e${(4000 + n).toString(16)}`,
+      retention_tier: 'access_90d',
+    })
+  }
+  s.audit.push(
+    { ...ev(300, -20, 'u-ada', 'mfa.reset', 'auth.mfa.reset', { type: 'member', id: 'u-sara' }, { step_up: true }), actor: { id: 'u-ada', type: 'user', display: 'Ada Lovelace' } },
+    { ...ev(301, -33, 'u-ada', 'tenant.realm_synced', 'config.tenant_setting.changed', { type: 'tenant', id: 'tenant-1' }, {}), actor: { id: 'iam-realm-provisioner', type: 'service_account', display: 'realm-provisioner' }, source_service: 'iam-realm-provisioner' },
+    { ...ev(302, -45, 'u-ada', 'subscription.lapsed', 'membership.suspended', { type: 'member', id: 'u-tom' }, { reason: 'seat reduction' }), actor: { id: 'iam', type: 'iam_system', display: 'IAM' } },
+  )
+  s.audit.sort((a, b) => String(b['occurred_at']).localeCompare(String(a['occurred_at'])))
+
   s.exports.set('ex-ready', { polls: 5 })
   s.exports.set('ex-running', { polls: 1 })
   s.exports.set('ex-waiting', { polls: 0 })

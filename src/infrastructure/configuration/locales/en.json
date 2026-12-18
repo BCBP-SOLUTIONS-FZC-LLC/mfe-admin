@@ -34,6 +34,7 @@
   "common.copyDetails": "Copy details",
   "common.copied": "Copied",
   "common.cancel": "Cancel",
+  "common.closeFilters": "Close filters",
   "common.close": "Close",
   "common.loading": "Loading…",
   "errors.generic": "Something went wrong. Try again.",

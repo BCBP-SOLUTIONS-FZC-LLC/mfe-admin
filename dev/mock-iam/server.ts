@@ -9,8 +9,9 @@
 // Environment: MOCK_IAM_PORT (5090), MOCK_IAM_DELAY_MS (120), MOCK_IAM_REALM (tenant-bcbp, the local
 // Keycloak realm), MOCK_IAM_ROLES (member,tenant_owner; e.g. member,tenant_admin to see an admin),
 // MOCK_IAM_SEATS (licensed seats: a number, `full` for exactly the seats in use so no invitation fits, or `over`
-// for one fewer than the active members; default the sample's 20). `full` and `over` show Upgrade plan and
-// the /billing/seats?buy=<n> hand-off.
+// for one fewer than the active members; default the sample's 25). `full` and `over` show Upgrade plan and
+// the /billing/seats?buy=<n> hand-off. MOCK_IAM_COVERING (a user ID; default u-bob, `none` for nobody) is a member
+// whose work others depend on: removing or demoting them asks for a workflow resolution first (E2a).
 import { createServer } from 'node:http'
 import { createFakeIamCore } from '../../test/fixtures/fakeIamCore.ts'
 import { seedSampleWorkspace } from './sampleData.ts'
@@ -22,6 +23,9 @@ const roles = (process.env['MOCK_IAM_ROLES'] ?? 'member,tenant_owner').split(','
 
 const iam = createFakeIamCore()
 seedSampleWorkspace(iam)
+
+const covering = (process.env['MOCK_IAM_COVERING'] ?? 'u-bob').trim()
+if (covering && covering !== 'none') iam.state.covering.add(covering)
 
 const seatsSetting = (process.env['MOCK_IAM_SEATS'] ?? '').trim().toLowerCase()
 if (seatsSetting) {

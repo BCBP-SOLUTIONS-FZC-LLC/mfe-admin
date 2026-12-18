@@ -84,7 +84,7 @@ export default function DepartmentsCard({ member, name, access, directory, resol
       <h2 id="departments-title" className="text-lg font-semibold">
         {t('detail.departments.title')}
       </h2>
-      {member.departments.length === 0 && <p className="text-base-content/70">{t('detail.departments.none')}</p>}
+      {member.departments.length === 0 && <p className="text-aura-muted">{t('detail.departments.none')}</p>}
       <ul className="flex flex-col gap-2">
         {member.departments.map((d) => (
           <li key={d.departmentId} className="flex flex-wrap items-center gap-2">
@@ -103,7 +103,7 @@ export default function DepartmentsCard({ member, name, access, directory, resol
               ))}
             </select>
             {editable && (
-              <button type="button" className="btn btn-ghost btn-sm" aria-label={`${t('detail.departments.remove')}: ${nameOf(d.departmentId)}`} onClick={() => askRemove(d.departmentId)}>
+              <button type="button" className="btn btn-error btn-sm" aria-label={`${t('detail.departments.remove')}: ${nameOf(d.departmentId)}`} onClick={() => askRemove(d.departmentId)}>
                 {t('detail.departments.remove')}
               </button>
             )}
@@ -111,12 +111,12 @@ export default function DepartmentsCard({ member, name, access, directory, resol
         ))}
       </ul>
       {refused && (
-        <p role="alert" className="text-error">
+        <p role="alert" className="text-status-error">
           {t(refused)}
         </p>
       )}
       {assign.isError && !pending && (
-        <p role="alert" className="text-error">
+        <p role="alert" className="text-status-error">
           {t('errors.generic')}
         </p>
       )}
@@ -157,7 +157,7 @@ export default function DepartmentsCard({ member, name, access, directory, resol
           onConfirm={() => void execute(() => assign.mutateAsync({ departmentId: pending.departmentId, level: pending.level }))}
         >
           <p>{t('detail.departments.demoteBody', { name, level: levelText(pending.level), department: nameOf(pending.departmentId) })}</p>
-          <p className="text-sm text-base-content/70">{t('detail.impactNotChecked')}</p>
+          <p className="text-sm text-aura-muted">{t('detail.impactNotChecked')}</p>
         </ConfirmDialog>
       )}
       {pending?.kind === 'remove' && !resolvable.resolution.open && (
@@ -171,7 +171,7 @@ export default function DepartmentsCard({ member, name, access, directory, resol
           onConfirm={() => void execute(() => remove.mutateAsync(pending.departmentId))}
         >
           <p>{t('detail.departments.removeBody', { name, department: nameOf(pending.departmentId) })}</p>
-          <p className="text-sm text-base-content/70">{t('detail.impactNotChecked')}</p>
+          <p className="text-sm text-aura-muted">{t('detail.impactNotChecked')}</p>
         </ConfirmDialog>
       )}
     </section>

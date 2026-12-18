@@ -10,7 +10,7 @@ import { DEPARTMENT_LEVELS, type DepartmentLevel } from '../../../domain/vocabul
 import { APP_ID } from '../../../shared/constants/app'
 import ConflictDialog from '../../components/ConflictDialog'
 import ProblemDetails from '../../components/ProblemDetails'
-import { btnOutline, btnPrimary, card, input } from '../../components/styles'
+import { btnDangerSm, btnOutline, btnPrimary, card, input } from '../../components/styles'
 import { useLevelText } from '../../components/identity/DepartmentLabel'
 import type { AdminAccess } from '../../features/access/useAdminAccess'
 import type { DepartmentDirectory } from '../../features/identity/useDepartmentDirectory'
@@ -111,7 +111,7 @@ export default function DepartmentMappings({ current, access, directory, saved, 
               ))}
             </select>
             {editable && (
-              <button type="button" className={`${btnOutline} justify-self-start`} aria-label={`${t('mappings.dept.remove')} ${index + 1}`} onClick={() => (onEdit(), forget(), setRows((rs) => rs.filter((x) => x.key !== r.key)))}>
+              <button type="button" className={`${btnDangerSm} justify-self-start`} aria-label={`${t('mappings.dept.remove')} ${index + 1}`} onClick={() => (onEdit(), forget(), setRows((rs) => rs.filter((x) => x.key !== r.key)))}>
                 {t('mappings.dept.remove')}
               </button>
             )}

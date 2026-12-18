@@ -45,12 +45,12 @@ export default function ResolutionDialog({ state, subjectUserId, subjectName }: 
               <input type="radio" className="radio radio-sm" name="resolution" checked={selected === 'stop_workflows'} onChange={() => setChoice('stop_workflows')} />
               {t('resolve.stop')}
             </span>
-            {selected === 'stop_workflows' && <span className="text-sm text-base-content/70">{t('resolve.stopHint')}</span>}
+            {selected === 'stop_workflows' && <span className="text-sm text-aura-muted">{t('resolve.stopHint')}</span>}
           </label>
         )}
       </fieldset>
       {state.error !== undefined && (
-        <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-error">
+        <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-status-error">
           <span>{message(state.error)}</span>
           <ProblemDetails error={state.error} />
         </div>

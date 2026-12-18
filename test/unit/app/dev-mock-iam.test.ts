@@ -56,6 +56,24 @@ describe('the sample workspace', () => {
     expect((s.catalog as Rec[]).filter((c) => !owned.has(c['id'])).length).toBeGreaterThan(0)
   })
 
+  it('has enough history to page and filter: about 90 days, newest first, every kind of actor, many entry types', () => {
+    const { state: s } = seeded()
+    const entries = s.audit as Rec[]
+    const times = entries.map((e) => String(e['occurred_at']))
+    expect([...times].sort().reverse()).toEqual(times)
+    expect((Date.parse(times[0]!) - Date.parse(times.at(-1)!)) / 86_400_000).toBeGreaterThan(80)
+    expect(new Set(entries.map((e) => (e['actor'] as Rec)['type']))).toEqual(new Set(['user', 'service_account', 'iam_system', 'anonymous']))
+    expect(new Set(entries.map((e) => e['entry_type'])).size).toBeGreaterThanOrEqual(15)
+    expect(entries.length).toBeGreaterThanOrEqual(60)
+  })
+
+  it('leaves seats free, and has an expired invitation next to the pending ones', () => {
+    const { state: s } = seeded()
+    const active = s.members.filter((m) => m.status === 'active').length
+    expect(active + s.invitations.length).toBeLessThan(s.tenant['licensed_seats'] as number)
+    expect((s.invitations as Rec[]).some((i) => Date.parse(String(i['expires_at'])) < Date.now())).toBe(true)
+  })
+
   it('has audit entries in known families, newest first, some with an IP address, a trace ID and a retention tier', () => {
     const { state: s } = seeded()
     const entries = s.audit as Rec[]
@@ -77,7 +95,7 @@ describe('the sample workspace', () => {
     const iam = seeded()
     expect((await ask(iam, '/api/v1/tenants/tenant-1/members?limit=5'))['items']).toHaveLength(5)
     expect((await ask(iam, '/api/v1/tenants/tenant-1/members?limit=5'))['next_cursor']).toBeDefined()
-    expect((await ask(iam, '/api/v1/tenants/tenant-1/invitations'))['items']).toHaveLength(3)
+    expect((await ask(iam, '/api/v1/tenants/tenant-1/invitations'))['items']).toHaveLength(4)
     expect(await ask(iam, '/api/v1/delegations/settings')).toMatchObject({ max_duration_days: 60, review_window_days: 30 })
   })
 })

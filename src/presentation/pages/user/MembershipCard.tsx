@@ -135,7 +135,7 @@ export default function MembershipCard({ member, name, access, activeOwnerCount,
         </div>
       )}
       {refusal && (
-        <p role="alert" className="text-error">
+        <p role="alert" className="text-status-error">
           {refusal}
         </p>
       )}
@@ -154,7 +154,7 @@ export default function MembershipCard({ member, name, access, activeOwnerCount,
       {dialog === 'remove' && !resolvable.resolution.open && (
         <ConfirmDialog title={t('detail.membership.removeTitle', { name })} confirmLabel={t('detail.membership.remove')} danger busy={busy} error={error} onCancel={close} onConfirm={confirmRemove}>
           <p>{t('detail.membership.removeBody', { name })}</p>
-          <p className="text-sm text-base-content/70">{t('detail.impactNotChecked')}</p>
+          <p className="text-sm text-aura-muted">{t('detail.impactNotChecked')}</p>
         </ConfirmDialog>
       )}
       {dialog === 'reset' && (
@@ -172,7 +172,7 @@ export default function MembershipCard({ member, name, access, activeOwnerCount,
             </p>
           )}
           {resetFailed && !staleAfterCall && (
-            <div role="alert" className="flex flex-wrap items-center gap-2 text-error">
+            <div role="alert" className="flex flex-wrap items-center gap-2 text-status-error">
               <span>
                 {t('detail.membership.resetFailed')} {problemText(error)}
               </span>
@@ -180,7 +180,7 @@ export default function MembershipCard({ member, name, access, activeOwnerCount,
             </div>
           )}
           {staleAfterCall && (
-            <div role="alert" className="flex flex-col gap-2 text-error">
+            <div role="alert" className="flex flex-col gap-2 text-status-error">
               <span>{problemText(error)}</span>
               <button type="button" className="btn btn-sm self-start" onClick={() => void startStepUp()}>
                 {t('detail.stepUp.button')}

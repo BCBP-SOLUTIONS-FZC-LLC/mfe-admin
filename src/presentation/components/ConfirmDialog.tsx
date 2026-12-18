@@ -32,7 +32,7 @@ export default function ConfirmDialog({
     <Dialog title={title} onClose={onCancel}>
       <div className="mb-4 flex flex-col gap-2">{children}</div>
       {error !== undefined && (
-        <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-error">
+        <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-status-error">
           <span>{problemText(error)}</span>
           <ProblemDetails error={error} />
         </div>

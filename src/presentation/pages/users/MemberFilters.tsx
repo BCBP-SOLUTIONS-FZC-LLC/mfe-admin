@@ -26,12 +26,13 @@ export default function MemberFilters({ directory, value, onApply }: { directory
   return (
     <form
       aria-label={t('users.filters')}
-      className="flex flex-1 flex-col gap-4"
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault()
         onApply({ status, role, department })
       }}
     >
+      <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
       <label className={field} htmlFor={`${id}-status`}>
         {t('users.filter.status')}
         <select id={`${id}-status`} className={input} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
@@ -62,12 +63,14 @@ export default function MemberFilters({ directory, value, onApply }: { directory
           ))}
         </select>
       </label>
-      <div className="sticky bottom-0 -mx-6 mt-auto flex items-end gap-2 border-t border-aura-border bg-aura-surface px-6 pt-4">
-        <button type="submit" className={btnPrimary}>
-          {t('users.filter.apply')}
-        </button>
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-aura-border px-5 py-4">
         <button type="button" className={btnOutline} onClick={() => onApply({ status: 'all', role: 'all', department: 'all' })}>
           {t('users.filter.clear')}
+        </button>
+        <button type="submit" className={btnPrimary}>
+          {t('users.filter.apply')}
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       </div>
     </form>
