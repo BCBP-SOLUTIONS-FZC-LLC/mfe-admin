@@ -14,7 +14,7 @@
 | `npm run arch-lint` | dependency-cruiser over `src/` with `.dependency-cruiser.cjs` (layers, vendors) |
 | `npm test`, `test:unit`, `test:integration`, `test:contract`, `test:e2e` | Rstest (all, or one folder) |
 | `npm run test:ci` | Coverage (Istanbul) + `.github/scripts/coverage-gate.mjs`: 95% on statements, branches, functions and lines, every `src/domain/` file above 90% |
-| `npm run contracts:check` / `contracts:pin` | The pinned IAM Swagger files against `test/contract/swagger/PIN.json` / re-pin after reading the diff |
+| `npm run contracts:check` / `contracts:pin` | The pinned Swagger files against `test/contract/swagger/PIN.json` / re-pin after reading the diff. R&G's file is read from `RG_SWAGGER`, else `../../LLM/llm-retrieval-generation/docs/swagger/swagger.yaml`; `pin` warns and does not re-pin it when absent, `check` skips it silently |
 | `npm run budget` | `.github/scripts/bundle-budget.mjs` over `dist/` after a build: gzip budgets for `remoteEntry.js`, the remote's JS, the standalone entry, the largest file, CSS and images. Raise a limit only on purpose, with a CHANGELOG line |
 | `npm run test:browser` | `npm run build`, then Playwright (Chromium) on `rsbuild preview` :5013: routes, CSP, axe in both themes, a narrow width |
 | `npm run test:smoke` | `SMOKE_BASE_URL=http://127.0.0.1:<port>` after `docker run -p 127.0.0.1:<port>:8080 <image>`; `SMOKE_MODE=live` for a deployment, with `ENVIRONMENT=<target>` as the deploy check (`test/smoke/README.md`) |

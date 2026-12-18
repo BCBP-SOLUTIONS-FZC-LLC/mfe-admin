@@ -3,7 +3,7 @@
 // §15 #15). Role names are never read here, only the eight permissions web-shell's role map grants.
 import { useHasPermission, useReadOnly } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 
-export type AdminSection = 'users' | 'departments' | 'groupMappings' | 'settings' | 'audit'
+export type AdminSection = 'users' | 'departments' | 'groupMappings' | 'settings' | 'audit' | 'knowledge'
 
 export interface AdminAccess {
   /** A read-only workspace (subscription ended): every mutation is disabled. */
@@ -25,6 +25,14 @@ export interface AdminAccess {
   readonly canManageDelegationPolicy: boolean
   readonly canManageSso: boolean
   readonly canReadAudit: boolean
+  /** read:knowledge-collections: the E9 list and detail. */
+  readonly canReadKnowledge: boolean
+  /** manage:collection-retention, whether or not the workspace is read-only (the form shows, disabled when read-only). */
+  readonly hasManageRetention: boolean
+  /** manage:collection-retention and not read-only: the retention form saves. */
+  readonly canManageRetention: boolean
+  /** read:collection-grants: the Grants tab. */
+  readonly canReadGrants: boolean
   /** Which sections the user may open. A section they cannot open shows "not permitted", never a redirect. */
   readonly sections: Readonly<Record<AdminSection, boolean>>
 }
@@ -38,6 +46,9 @@ export function useAdminAccess(): AdminAccess {
   const manageDelegationPolicy = useHasPermission('manage', 'delegation-policy')
   const manageSso = useHasPermission('manage', 'sso')
   const readAudit = useHasPermission('read', 'audit')
+  const readKnowledge = useHasPermission('read', 'knowledge-collections')
+  const manageRetention = useHasPermission('manage', 'collection-retention')
+  const readGrants = useHasPermission('read', 'collection-grants')
 
   const canReadMembers = readMembers || manageMembers
   return {
@@ -52,12 +63,18 @@ export function useAdminAccess(): AdminAccess {
     canManageDelegationPolicy: manageDelegationPolicy && !readOnly,
     canManageSso: manageSso,
     canReadAudit: readAudit,
+    canReadKnowledge: readKnowledge,
+    hasManageRetention: manageRetention,
+    canManageRetention: manageRetention && !readOnly,
+    canReadGrants: readGrants,
     sections: {
       users: canReadMembers,
       departments: canReadMembers,
       groupMappings: manageSso,
       settings: manageTenantSettings || manageDelegationPolicy,
       audit: readAudit,
+      // Tenant Admin and Owner only (E9 hand-off §1): a Tender Admin holds read:knowledge-collections but not manage:members, and uses C16 in mfe-tender.
+      knowledge: readKnowledge && manageMembers,
     },
   }
 }

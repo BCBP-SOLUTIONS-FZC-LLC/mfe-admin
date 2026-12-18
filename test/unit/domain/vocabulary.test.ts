@@ -22,8 +22,8 @@ describe('telemetry label sets', () => {
   })
 
   it.each([
-    ['actions', ADMIN_ACTIONS, 18],
-    ['resources', LOAD_RESOURCES, 11],
+    ['actions', ADMIN_ACTIONS, 19],
+    ['resources', LOAD_RESOURCES, 13],
     ['step-up actions', STEP_UP_ACTIONS, 1],
   ])('has %s with no duplicate and the size metrics.md plans for', (_name, values, size) => {
     expect(new Set(values).size).toBe(values.length)

@@ -20,7 +20,7 @@ web-shell's e2e and integration tests mount a **stub** `admin` remote (`test/e2e
 | Build | `npm ci && npm run build` writes `dist/` and `dist/remote-manifest-entry.json` (`admin`, version, `sha384` integrity, `ownerDomain: iam`) |
 | Container | `__platform_mfe_admin`, exposes `./App`, no props |
 | Mount | `/t/<slug>/admin/*`; the first screen is `/admin/users` (any other path redirects to it) |
-| SDK | `1.0.0-alpha.10` (shared, never bundled); the shell must not be older |
+| SDK | `1.0.0-alpha.12` (shared, never bundled); the shell must not be older |
 | First-screen calls | session context (from the shell), `GET /v1/tenants/:id/members`, `GET /v1/tenants/:id/seat-usage`, `POST /v1/users:batch`, `GET /v1/tenants/:id/departments` |
 | Seat hand-off (new) | "Upgrade plan" on the seat meter and the "No free seats" prompt call SDK `navigate('billing', '/t/<slug>/billing/seats?buy=<n>')`, `n = active + invited + 1 − licensed`, at least 1 |
 

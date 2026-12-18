@@ -248,3 +248,51 @@ describe('the area as a whole', () => {
     await expectAccessible('not permitted')
   })
 })
+
+describe('Knowledge collections (E9)', () => {
+  const ID = 'b3f1c7a2-0d4e-4a55-9c1e-2a7d6e8f9b01'
+  beforeEach(() => {
+    iam.state.collections = [
+      { id: ID, type: 'tender', tender_id: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', status: 'active', restricted: true, knowledge_level: 'L1', active_index_generation: null, weight_override: null, promoted_from: null, tender_closed_at: null, record_version: 1, created_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-02T10:00:00Z' },
+    ]
+    iam.state.grants[ID] = [{ subject_type: 'user', subject_id: 'u-1', level: 'answer', projected_at: '2026-12-18T08:00:00Z', expires_at: null, source: 'tender_acl' }]
+  })
+
+  it('the list', async () => {
+    openApp('/t/acme/admin/knowledge')
+    await link('Open Tender documents collection')
+    await expectAccessible('knowledge list')
+  })
+
+  it('the overview, the retention form, and the grants', async () => {
+    openApp(`/t/acme/admin/knowledge/${ID}`)
+    await screen.findByRole('tab', { name: 'Overview' }, { timeout: 4000 })
+    await expectAccessible('knowledge overview')
+    await userEvent.click(screen.getByRole('tab', { name: 'Retention' }))
+    await screen.findByLabelText('Keep for (days)')
+    await expectAccessible('knowledge retention')
+    await userEvent.click(screen.getByRole('tab', { name: 'Grants' }))
+    await screen.findByText('Diagnostic — not the source of truth')
+    await expectAccessible('knowledge grants')
+  })
+
+  it('the legal-hold question and the overwrite question', async () => {
+    openApp(`/t/acme/admin/knowledge/${ID}?tab=retention`)
+    await userEvent.type(await screen.findByLabelText('Keep for (days)'), '30')
+    await userEvent.click(screen.getByLabelText('Legal hold'))
+    await dialog('Turn on legal hold?')
+    await expectAccessible('legal hold dialog')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    iam.state.retention[ID] = { collection_id: ID, retain_days: 5, legal_hold: false, record_version: 2, updated_at: null, applied: false }
+    await userEvent.click(screen.getByRole('button', { name: 'Save retention' }))
+    await dialog('Overwrite the retention policy?')
+    await expectAccessible('overwrite dialog')
+  })
+
+  it('a refused section: "not permitted"', async () => {
+    openApp('/t/acme/admin/knowledge', { permissions: ['read:knowledge-collections'] })
+    await heading('Knowledge')
+    await expectAccessible('knowledge not permitted')
+  })
+})
+

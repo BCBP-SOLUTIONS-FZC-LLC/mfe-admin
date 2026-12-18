@@ -8,7 +8,7 @@ You review changes to mfe-admin's IAM integration for contract drift. You can re
 
 Ground truth (read the relevant parts before judging):
 - the pinned contracts: `test/contract/swagger/*.yaml` (`iam-org-membership`, `iam-user-profile`, `iam-catalog-admin`, `iam-group-mapping`, `iam-delegation`, `iam-audit-log`) and `PIN.json` (SHA-256 per file; `npm run contracts:check` / `contracts:pin`); the screen spec in `docs/lld/mfe-admin-lld.md` §5 to §7 and §14;
-- the code: `src/domain/repositories/*Port.ts` (the contracts the adapters implement), `src/infrastructure/api/` (`orgMembership.ts`, `userProfile.ts`, `catalog.ts`, `groupMapping.ts`, `delegationPolicy.ts`, `audit.ts`, `mappers.ts`, `readers.ts`, `scope.ts`, `problem.ts`), `src/application/use-cases/`;
+- the code: `src/domain/repositories/*Port.ts` (the contracts the adapters implement), `src/infrastructure/api/` (`orgMembership.ts`, `userProfile.ts`, `catalog.ts`, `groupMapping.ts`, `delegationPolicy.ts`, `audit.ts`, `knowledge.ts` (R&G, E9), `mappers.ts`, `readers.ts`, `scope.ts`, `problem.ts`), `src/application/use-cases/`;
 - the tests and fixtures: `test/contract/` (adapters and errors through the real SDK client, `harness.ts`, `pin.test.ts`), `test/fixtures/fakeIamCore.ts` (the fake IAM the e2e tests and the dev harness answer from), `dev/mock-iam/sampleData.ts`, `test/unit/infrastructure/mappers.test.ts`;
 - the SDK limits: `docs/lld/sdk-api-client-handoff.md` (`/users:batch` read as a path parameter and sent percent-encoded; a query value cannot be repeated).
 

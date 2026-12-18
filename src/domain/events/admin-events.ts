@@ -22,6 +22,7 @@ export const ADMIN_ACTIONS = [
   'save_settings',
   'save_delegation_policy',
   'request_audit_export',
+  'save_collection_retention',
 ] as const
 export type AdminAction = (typeof ADMIN_ACTIONS)[number]
 
@@ -42,6 +43,8 @@ export const LOAD_RESOURCES = [
   'settings',
   'audit',
   'audit_exports',
+  'knowledge_collections',
+  'collection_grants',
 ] as const
 export type LoadResource = (typeof LOAD_RESOURCES)[number]
 

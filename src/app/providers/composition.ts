@@ -6,6 +6,7 @@ import { createAuditAdapter } from '../../infrastructure/api/audit'
 import { createCatalogAdapter } from '../../infrastructure/api/catalog'
 import { createDelegationPolicyAdapter } from '../../infrastructure/api/delegationPolicy'
 import { createGroupMappingAdapter } from '../../infrastructure/api/groupMapping'
+import { createKnowledgeAdapter } from '../../infrastructure/api/knowledge'
 import { createOrgMembershipAdapter } from '../../infrastructure/api/orgMembership'
 import { createUserProfileAdapter } from '../../infrastructure/api/userProfile'
 import { problemReader } from '../../infrastructure/api/problem'
@@ -28,6 +29,7 @@ export function lazyApiClient(make: () => ApiClient = () => createApiClient({ mf
     put: (template, o) => real().put(template, o),
     patch: (template, o) => real().patch(template, o),
     delete: (template, o) => real().delete(template, o),
+    stream: (method, template, o) => real().stream(method, template, o),
   }
 }
 
@@ -52,5 +54,6 @@ export function createAdminServices(o: CompositionOptions = { tenantId: () => un
     groupMapping: createGroupMappingAdapter(scope),
     audit: createAuditAdapter(scope),
     delegationPolicy: createDelegationPolicyAdapter(scope),
+    knowledge: createKnowledgeAdapter(scope),
   }
 }

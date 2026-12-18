@@ -13,11 +13,11 @@ src/
     providers/          AdminProviders, composition.ts (the one place adapters are chosen), queryClient.ts
     routes/             index.tsx: /admin/* routes, each registers its route template
     styles/             index.css, aura.css, daisyAuraBridge.css (the dashboard's Aura tokens)
-  presentation/       pages/ (Users, UserDetail, Departments, GroupMappings, Settings, Audit, AuditExports + their folders),
+  presentation/       pages/ (Users, UserDetail, Departments, GroupMappings, Settings, Audit, AuditExports, Knowledge, KnowledgeCollection + their folders),
                       features/ (hooks: tracked queries and mutations, access, identity, services provider), components/
   application/        use-cases/ (one per repository-port operation), ports/ (telemetry, problems, exportJobs, navigation),
                       queries/ (keys, userBatcher)
-  domain/             entities/, value-objects/, repositories/ (the six IAM ports), rules/admin-rules.ts, events/, vocabulary.ts
+  domain/             entities/, value-objects/, repositories/ (the six IAM ports and `KnowledgePort`, R&G), rules/admin-rules.ts, events/, vocabulary.ts
   infrastructure/     api/ (adapters + mappers + problem reading), configuration/ (messages, locales, standalone start-up),
                       storage/ (export job list), telemetry/ (metrics), federation/ (navigation)
   shared/             constants/app.ts (APP_ID), hooks/useFocusTrap.ts
@@ -25,7 +25,7 @@ config/               remote-manifest-entry.mjs, runtime.local.json
 dev/                  harness.tsx, mock-iam/ (server.ts, sampleData.ts): dev only
 nginx/                default.conf, security-headers.conf, document-headers.conf
 public/               config/runtime.json (the image's default), favicon
-scripts/              contracts.mjs (check/pin the Swagger), install-hooks.mjs
+scripts/              contracts.mjs (check/pin the Swagger: IAM and R&G), install-hooks.mjs
 test/                 unit/, integration/, contract/ (+ swagger/), e2e/, browser/, smoke/, fixtures/, setup.ts
 docs/                 lld/ (design + handoffs), adr/ (0001 to 0005), architecture/, observability/
 ```
@@ -60,8 +60,8 @@ Hashed CSS, fonts and images under `/assets/`. `config/remote-manifest-entry.mjs
 |---|---|
 | `test/unit/` | Domain rules, mappers, problem reading, use cases, the catalogue, metrics rules, the layers, the screens (`pages/`, `*-design.test.tsx` for the redesigned look), a11y over every screen (axe), the dev mock data |
 | `test/integration/` | `remote-entry.test.tsx`: the built `remoteEntry.js` loaded through a share scope as the shell does it |
-| `test/contract/` | Adapters through the real SDK client against the pinned Swagger (`swagger/`, `PIN.json`), errors, the harness |
-| `test/e2e/` | The whole app (adapters, mappers, cache, router, screens) against the fake IAM at the HTTP level (`fixtures/fakeIamCore.ts`) |
+| `test/contract/` | Adapters through the real SDK client against the pinned Swagger (`swagger/`, `PIN.json`: six IAM files and R&G's), errors, the harness; `knowledge.contract.test.ts` checks R&G's OpenAPI 3.1 file on its own |
+| `test/e2e/` | The whole app (adapters, mappers, cache, router, screens) against the fake IAM at the HTTP level (`fixtures/fakeIamCore.ts`, which also answers R&G's collection calls) |
 | `test/browser/` | Playwright (Chromium) on `rsbuild preview` of the standalone build: routes, CSP, axe in both themes, a narrow width |
 | `test/smoke/` | GET-only checks of a served image or deployment (not in `npm test`) |
-| `test/fixtures/` | `platform.ts` (SDK test platform + permission sets), `services.tsx`, `pages.tsx`, `fakeIam*.ts`, `people.ts`, `audit.ts`, `domain.ts` |
+| `test/fixtures/` | `platform.ts` (SDK test platform + permission sets: OWNER, ADMIN, TENDER_ADMIN, MEMBER), `services.tsx`, `pages.tsx`, `fakeIam*.ts`, `people.ts`, `audit.ts`, `domain.ts` |

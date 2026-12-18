@@ -10,7 +10,7 @@ The constitution has presentation call use cases (`ApproveTenderUseCase.execute(
 
 ## Decision
 
-- `src/application/use-cases/` has one class per repository-port operation (35, one file each, for example `InviteUseCase`, `SetRolesUseCase`, `SearchAuditUseCase`), built over a `Pick<Port, 'method'>` of the domain's repository contracts. They have no React, SDK or browser imports (arch-lint enforces it).
+- `src/application/use-cases/` has one class per repository-port operation (39, one file each, for example `InviteUseCase`, `SetRolesUseCase`, `SearchAuditUseCase`), built over a `Pick<Port, 'method'>` of the domain's repository contracts. They have no React, SDK or browser imports (arch-lint enforces it).
 - `createUseCases(ports)` builds them all; `useAdminUseCases()` (presentation/features/services.tsx) builds them from the injected services once per provided services object.
 - Feature hooks call `useCases.<name>.execute(...)`. They never touch a port. Tests still inject ports; the use cases sit on top of them.
 - Business rules stay in `domain/rules/admin-rules.ts` and are applied before a write. A use case may grow into orchestration (more than one call, a compensating step) without changing any caller.

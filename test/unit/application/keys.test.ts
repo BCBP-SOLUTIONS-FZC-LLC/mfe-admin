@@ -20,6 +20,9 @@ describe('adminKeys', () => {
       keys.auditEntry('a-1'),
       keys.auditExport('x-1'),
       keys.user('u-1'),
+      keys.collections({ limit: 50, offset: 0 }),
+      keys.collection('c-1'),
+      keys.collectionGrants('c-1'),
     ]
     for (const key of all) expect(key.slice(0, 2)).toEqual(['admin', 'acme'])
   })
@@ -53,5 +56,17 @@ describe('adminKeys', () => {
     expect(under(keys.settings(), keys.delegationPolicy())).toBe(false)
     // A member write invalidates the `members` prefix and still reaches its list pages, owners and detail.
     expect(under(keys.members().slice(0, 3), keys.owners())).toBe(true)
+  })
+
+  it('keeps each collection page, and each collection, its own entry, under the metrics resource prefix (E9)', () => {
+    const keys = adminKeys('acme')
+    expect(keys.collections({ limit: 50, offset: 0 })).not.toEqual(keys.collections({ limit: 50, offset: 50 }))
+    expect(keys.collection('a')).not.toEqual(keys.collection('b'))
+    expect(keys.collection('c-1').slice(0, 3)).toEqual(['admin', 'acme', 'knowledge_collections'])
+    expect(keys.collectionGrants('c-1').slice(0, 3)).toEqual(['admin', 'acme', 'collection_grants'])
+    // A retention save invalidates one collection: not the list pages or the grants.
+    const under = (parent: readonly unknown[], child: readonly unknown[]) => parent.every((part, i) => child[i] === part)
+    expect(under(keys.collection('c-1'), keys.collections({ limit: 50, offset: 0 }))).toBe(false)
+    expect(under(keys.collection('c-1'), keys.collectionGrants('c-1'))).toBe(false)
   })
 })

@@ -10,9 +10,9 @@ const DIR = join(__dirname, 'swagger')
 const pin = JSON.parse(readFileSync(join(DIR, 'PIN.json'), 'utf8')) as { pinnedOn: string; files: Record<string, string> }
 
 describe('pinned IAM Swagger', () => {
-  it('has exactly the six services this remote calls', () => {
+  it('has exactly the six IAM services and R&G, the services this remote calls', () => {
     expect(Object.keys(pin.files).sort()).toEqual(
-      ['iam-audit-log.yaml', 'iam-catalog-admin.yaml', 'iam-delegation.yaml', 'iam-group-mapping.yaml', 'iam-org-membership.yaml', 'iam-user-profile.yaml'],
+      ['iam-audit-log.yaml', 'iam-catalog-admin.yaml', 'iam-delegation.yaml', 'iam-group-mapping.yaml', 'iam-org-membership.yaml', 'iam-user-profile.yaml', 'llm-retrieval-generation.yaml'],
     )
     expect(readdirSync(DIR).filter((f) => f.endsWith('.yaml')).sort()).toEqual(Object.keys(pin.files).sort())
   })

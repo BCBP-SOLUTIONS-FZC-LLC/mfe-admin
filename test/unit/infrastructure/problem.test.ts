@@ -115,6 +115,9 @@ describe('gateway signals', () => {
   it('spots a stale permission hint (DENY_ROLE_INSUFFICIENT) and a stale MFA (DENY_MFA_STALE)', () => {
     expect(isRoleDenied(problem(403, 'DENY_ROLE_INSUFFICIENT'))).toBe(true)
     expect(isRoleDenied(problem(403, 'DENY_MFA_STALE'))).toBe(false)
+    // R&G's own role check has no gateway deny code.
+    expect(isRoleDenied(problem(403, 'FORBIDDEN'))).toBe(true)
+    expect(problemMessageKey(problem(403, 'GRANT_LEVEL_INSUFFICIENT'))).toBe('errors.referenceCollection')
     expect(isMfaStale(problem(403, 'DENY_MFA_STALE'))).toBe(true)
     expect(isMfaStale(new Error('x'))).toBe(false)
     expect(isRoleDenied('nope')).toBe(false)
@@ -122,6 +125,10 @@ describe('gateway signals', () => {
 
   it('reads the current version from a lock conflict\'s record_version', () => {
     expect(currentRecordVersion(problem(409, 'OPTIMISTIC_LOCK_CONFLICT', { record_version: 4 }))).toBe(4)
+    // R&G names the extension in camelCase (E9, P-6).
+    expect(currentRecordVersion(problem(409, 'OPTIMISTIC_LOCK_CONFLICT', { recordVersion: 7 }))).toBe(7)
+    expect(problemMessageKey(problem(404, 'COLLECTION_NOT_FOUND'))).toBe('errors.collectionNotFound')
+    expect(problemMessageKey(problem(503, 'SCOPE_STORE_UNAVAILABLE'))).toBe('errors.scopeUnavailable')
     expect(currentRecordVersion(problem(409, 'OPTIMISTIC_LOCK_CONFLICT'))).toBeUndefined()
     expect(currentRecordVersion(problem(409, 'OPTIMISTIC_LOCK_CONFLICT', { record_version: '4' }))).toBeUndefined()
     expect(currentRecordVersion(new Error('x'))).toBeUndefined()

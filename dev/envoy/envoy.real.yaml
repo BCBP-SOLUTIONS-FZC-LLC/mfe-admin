@@ -10,7 +10,7 @@
 # Envoy injects fixed development values instead (it does not look at the token): the tenant and owner that the
 # `seed` service in docker-compose.real.yml creates. Edit them together with the seed. The services' own role
 # checks still run, so x-tenant-roles decides what the admin screens may do (`tenant_owner` here).
-# Not forwarded (no image in this stack): audit log, group mapping, user profiles (/users:batch), delegation.
+# Not forwarded (no image in this stack): audit log, group mapping, user profiles (/users:batch), delegation, and Retrieval & Generation's collections (/api/v1/collections, E9).
 admin:
   address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }
 static_resources:

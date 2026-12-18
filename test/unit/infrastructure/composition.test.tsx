@@ -19,7 +19,7 @@ describe('createAdminServices', () => {
   it('wires every port the screens use, and no workflow port', () => {
     startPlatform()
     const services = createAdminServices({ tenantId: () => 't-1' })
-    expect(Object.keys(services).sort()).toEqual(['audit', 'catalog', 'delegationPolicy', 'exportJobs', 'groupMapping', 'navigation', 'orgMembership', 'problems', 'telemetry', 'userProfile'])
+    expect(Object.keys(services).sort()).toEqual(['audit', 'catalog', 'delegationPolicy', 'exportJobs', 'groupMapping', 'knowledge', 'navigation', 'orgMembership', 'problems', 'telemetry', 'userProfile'])
   })
 
   it('refuses to send a request with no workspace, and sends nothing', async () => {
@@ -95,6 +95,7 @@ describe('lazyApiClient', () => {
       put: async (t: string) => (calls.push(`put ${t}`), { data: 3 }),
       patch: async (t: string) => (calls.push(`patch ${t}`), { data: 4 }),
       delete: async (t: string) => (calls.push(`delete ${t}`), { data: 5 }),
+      stream: async (m: string, t: string) => (calls.push(`stream ${m} ${t}`), { closed: true }),
     }
     const make = rs.fn(() => real as never)
     const client = lazyApiClient(make)
@@ -104,8 +105,9 @@ describe('lazyApiClient', () => {
     await client.put('/c')
     await client.patch('/d')
     await client.delete('/e')
+    await client.stream('GET', '/f')
     expect(make).toHaveBeenCalledTimes(1)
-    expect(calls).toEqual(['get /a', 'post /b', 'put /c', 'patch /d', 'delete /e'])
+    expect(calls).toEqual(['get /a', 'post /b', 'put /c', 'patch /d', 'delete /e', 'stream GET /f'])
   })
 })
 
