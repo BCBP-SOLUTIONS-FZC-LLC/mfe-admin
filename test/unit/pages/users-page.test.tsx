@@ -502,6 +502,23 @@ describe('E1a invite', () => {
     expect(view.calls.some((c) => c.startsWith('action:invite:'))).toBe(true)
   })
 
+  it('offers Buy seats after a 409 SEAT_LIMIT_REACHED and hands one seat to billing, keeping the form', async () => {
+    const a = await openInvite(ports({ org: { invite: rs.fn(async () => { throw problem(409, 'seat_limit_reached') }) } }))
+    await fill(a.dialog)
+    await userEvent.click(within(a.dialog).getByRole('button', { name: 'Send invitation' }))
+    await userEvent.click(await within(a.dialog).findByRole('button', { name: 'Buy seats' }))
+    expect(a.view.calls).toContain('navigate:buy-seats:1')
+    expect(a.dialog).toBeInTheDocument()
+  })
+
+  it('offers no Buy seats after any other invite error', async () => {
+    const a = await openInvite(ports({ org: { invite: rs.fn(async () => { throw problem(429, 'INVITE_RATE_LIMITED') }) } }))
+    await fill(a.dialog)
+    await userEvent.click(within(a.dialog).getByRole('button', { name: 'Send invitation' }))
+    await within(a.dialog).findByRole('alert')
+    expect(within(a.dialog).queryByRole('button', { name: 'Buy seats' })).not.toBeInTheDocument()
+  })
+
   it('records the write: success, a rejection as a failure, a fault as an error', async () => {
     const ok = await openInvite(ports({ org: { invite: rs.fn(async () => invitation()) } }))
     await fill(ok.dialog)

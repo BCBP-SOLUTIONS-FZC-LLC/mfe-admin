@@ -24,6 +24,8 @@ export interface ProblemReader {
   isConflict(error: unknown): boolean
   /** The version the service says is current, from a conflict's `record_version`. */
   currentRecordVersion(error: unknown): number | undefined
+  /** `409 SEAT_LIMIT_REACHED`: the workspace has no free seat (the meter was stale). Offer the seat purchase. */
+  isSeatLimit(error: unknown): boolean
   /** The catalogue key for a known problem, or undefined (use the SDK's generic sentence). */
   messageKey(error: unknown): string | undefined
   /** The details of `409 WORKFLOW_RESOLUTION_REQUIRED` (E2a step 2), or undefined for any other answer. */

@@ -86,5 +86,6 @@
   "invite.roleOwnerHint": "Full control of the workspace",
   "invite.roleAdminHint": "Manages members and settings",
   "invite.roleTenderHint": "Administers tenders",
-  "upgrade.cta": "Upgrade plan"
+  "upgrade.cta": "Upgrade plan",
+  "invite.buySeats": "Buy seats"
 }

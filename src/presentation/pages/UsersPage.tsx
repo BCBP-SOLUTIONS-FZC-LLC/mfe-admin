@@ -80,7 +80,7 @@ export default function UsersPage() {
 
       {tab === 'members' || !access.hasManageMembers ? <MembersTab directory={directory} /> : <InvitationsTab canRevoke={access.hasManageMembers} readOnly={access.readOnly} />}
 
-      {dialog === 'invite' && seats.data && <InviteDialog seats={seats.data} directory={directory} actorIsOwner={access.canManageAdminRoles} onClose={() => setDialog(undefined)} />}
+      {dialog === 'invite' && seats.data && <InviteDialog seats={seats.data} directory={directory} actorIsOwner={access.canManageAdminRoles} onBuySeats={access.canManageMembers ? () => navigation.buySeats(1) : undefined} onClose={() => setDialog(undefined)} />}
       {dialog === 'upgrade' && seats.data && <UpgradePrompt licensed={seats.data.licensedSeats} onUpgrade={() => navigation.buySeats(seatsToBuy(seats.data!))} onClose={() => setDialog(undefined)} />}
     </section>
   )
