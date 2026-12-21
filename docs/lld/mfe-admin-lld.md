@@ -437,7 +437,7 @@ Sign-out is the SDK's `useSignOut()`, offered by the shell's header menu; this r
 
 ### 7.13 E9 knowledge collections (Retrieval & Generation)
 
-The only screens here whose data is not IAM's: four R&G calls through the same `lazyApiClient` (the caller's own token, no identity header, no tenant ID in a path), in `infrastructure/api/knowledge.ts`, pinned against `test/contract/swagger/llm-retrieval-generation.yaml` (OpenAPI 3.1, R&G `7182bf9`).
+The only screens here whose data is not IAM's: four R&G calls through the same `lazyApiClient` (the caller's own token, no identity header, no tenant ID in a path), in `infrastructure/api/knowledge.ts`, pinned against `test/contract/swagger/llm-retrieval-generation.yaml` (OpenAPI 3.1, R&G `998d7fe`, LLD rev 2.208).
 
 | Call | Used for | Notes |
 |---|---|---|
