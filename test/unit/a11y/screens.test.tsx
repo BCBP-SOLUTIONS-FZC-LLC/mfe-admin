@@ -61,6 +61,20 @@ describe('Users (E1, E1a)', () => {
     await expectAccessible('invite dialog, refused')
   })
 
+  it('the invite dialog after a seat-limit refusal, with Buy seats', async () => {
+    iam.state.tenant['licensed_seats'] = 10
+    openApp()
+    await waitFor(async () => expect(await screen.findByRole('button', { name: 'Invite user' })).toBeEnabled())
+    await userEvent.click(screen.getByRole('button', { name: 'Invite user' }))
+    const d = await dialog('Invite user')
+    await userEvent.type(within(d).getByLabelText('Email'), 'late@example.com')
+    await userEvent.type(within(d).getByLabelText('Full name'), 'Late Comer')
+    iam.failNext(/POST .*\/members$/, 409, 'SEAT_LIMIT_REACHED')
+    await userEvent.click(within(d).getByRole('button', { name: 'Send invitation' }))
+    await within(d).findByRole('button', { name: 'Buy seats' })
+    await expectAccessible('invite dialog, seat limit')
+  })
+
   it('the upgrade prompt', async () => {
     iam.state.tenant['licensed_seats'] = 3
     openApp()

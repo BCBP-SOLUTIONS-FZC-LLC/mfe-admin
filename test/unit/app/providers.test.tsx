@@ -37,7 +37,7 @@ describe('AdminProviders', () => {
     expect(seen.client!.getQueryData(['admin', 'acme', 'members'])).toBeUndefined()
   })
 
-  it('wires the metrics telemetry when no outer provider supplies services', () => {
+  it('wires the admin telemetry (metrics, spans, fault logs) when no outer provider supplies services', () => {
     const { result } = renderHook(() => useAdminServices(), { wrapper: AdminProviders })
     expect(result.current.telemetry).toBe(adminTelemetry)
     expect(createAdminServices().telemetry).toBe(adminTelemetry)

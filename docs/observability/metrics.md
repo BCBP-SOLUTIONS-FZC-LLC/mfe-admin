@@ -42,6 +42,8 @@ The application layer defines the `AdminTelemetry` port (`application/ports/tele
 | A command is sent | `actionStarted(action)` then `success` / `failure` / `error` | `actions_total`, `action_duration_seconds` |
 | The user starts step-up | `stepUpRequested(action)` | `step_up_requests_total` |
 
+`infrastructure/telemetry/observability.ts` wraps this adapter to add trace spans and the log of a fault (`/tracing`, `/logging`). Neither adds a metric, so the inventory above is unchanged.
+
 The problem-to-outcome map in `infrastructure/api/problem.ts` (LLD §11) decides `failure` versus `error`, so the rule is in one place.
 
 ## Rules (checked in CI)
@@ -112,6 +114,7 @@ Source: `platform-reactcommon/packages/frontend-sdk/contracts/{metric-registry,r
 | `admin` fits the service pattern `^[a-z][a-z0-9_-]{0,62}$` | Yes |
 | A registry metric named `iam_admin_*` | None. No collision |
 | Tier 2 `iam_*` metrics that overlap | None. The eight entries (`iam_auth_events_total`, `iam_tenant_resolution_total`, `iam_identity_sync_total`, `iam_realm_operations_total`, `iam_rls_violations_total`, `iam_auth_session_revoke_failed_total`, `iam_lifecycle_event_skipped_total`, `iam_lifecycle_event_lag_seconds`) are server-side and status `proposed` |
+| Re-checked 2026-12-21 against SDK `1.0.0-alpha.12` (`contracts/metric-registry.json`, 91 names) | Still no `iam_admin_*` entry, no collision; the same rules are enforced by `test/unit/metrics` against the installed SDK |
 | Prohibited labels and suffixes | `resource`, `action`, `outcome` are allowed (prohibited: `user_id`, `email`, `tenant_id`, `actor`, `path`, `url`, `subject`, any `*_id`, …) |
 | `outcome` vocabulary | `success`, `failure`, `error`, as used here |
 | Custom labels | `action` and `resource` are not registry labels, so the SDK caps each at 100 values (as the dashboard's `view` and `trigger`). The registry does define `operation` (pattern `^[A-Za-z][A-Za-z0-9_.-]{0,63}$`, max 100 values); using it instead of `action` is an option |

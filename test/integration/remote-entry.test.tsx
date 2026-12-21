@@ -17,7 +17,6 @@ import * as Http from '@bcbp-solutions-fzc-llc/frontend-sdk/http'
 import * as I18n from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import * as Logging from '@bcbp-solutions-fzc-llc/frontend-sdk/logging'
 import * as Nav from '@bcbp-solutions-fzc-llc/frontend-sdk/nav'
-import * as Nav from '@bcbp-solutions-fzc-llc/frontend-sdk/nav'
 import * as Metrics from '@bcbp-solutions-fzc-llc/frontend-sdk/metrics'
 import * as Problem from '@bcbp-solutions-fzc-llc/frontend-sdk/problem'
 import * as SdkReact from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
@@ -57,7 +56,6 @@ function shellScope(omit: string[] = []) {
     [`${SDK}/logging`]: [sdkPackage.version, Logging],
     [`${SDK}/metrics`]: [sdkPackage.version, Metrics],
     [`${SDK}/tracing`]: [sdkPackage.version, Tracing],
-  [`${SDK}/nav`]: [sdkPackage.version, Nav],
     [`${SDK}/nav`]: [sdkPackage.version, Nav],
     [`${SDK}/problem`]: [sdkPackage.version, Problem],
     [`${SDK}/react`]: [sdkPackage.version, SdkReact],

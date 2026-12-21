@@ -12,14 +12,14 @@ src/
     layouts/            AdminLayout (page outlet, each page in an MFEErrorBoundary; web-shell draws the frame and the Admin sub-menu)
     providers/          AdminProviders, composition.ts (the one place adapters are chosen), queryClient.ts
     routes/             index.tsx: /admin/* routes, each registers its route template
-    styles/             index.css, aura.css, daisyAuraBridge.css (the dashboard's Aura tokens)
+    styles/             index.css (Tailwind's entry only; tokens and components are web-shell's master CSS)
   presentation/       pages/ (Users, UserDetail, Departments, GroupMappings, Settings, Audit, AuditExports, Knowledge, KnowledgeCollection + their folders),
                       features/ (hooks: tracked queries and mutations, access, identity, services provider), components/
   application/        use-cases/ (one per repository-port operation), ports/ (telemetry, problems, exportJobs, navigation),
                       queries/ (keys, userBatcher)
   domain/             entities/, value-objects/, repositories/ (the six IAM ports and `KnowledgePort`, R&G), rules/admin-rules.ts, events/, vocabulary.ts
   infrastructure/     api/ (adapters + mappers + problem reading), configuration/ (messages, locales, standalone start-up),
-                      storage/ (export job list), telemetry/ (metrics), federation/ (navigation)
+                      storage/ (export job list), telemetry/ (metrics.ts; observability.ts: spans and fault logs), federation/ (navigation)
   shared/             constants/app.ts (APP_ID), hooks/useFocusTrap.ts
 config/               remote-manifest-entry.mjs, runtime.local.json
 dev/                  harness.tsx, mock-iam/ (server.ts, sampleData.ts): dev only
@@ -27,7 +27,7 @@ nginx/                default.conf, security-headers.conf, document-headers.conf
 public/               config/runtime.json (the image's default), favicon
 scripts/              contracts.mjs (check/pin the Swagger: IAM and R&G), install-hooks.mjs
 test/                 unit/, integration/, contract/ (+ swagger/), e2e/, browser/, smoke/, fixtures/, setup.ts
-docs/                 lld/ (design + handoffs), adr/ (0001 to 0005), architecture/, observability/
+docs/                 lld/ (design + handoffs), adr/ (0001 to 0006), architecture/, observability/
 ```
 
 ## Module rules

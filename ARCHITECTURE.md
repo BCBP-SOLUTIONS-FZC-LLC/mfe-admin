@@ -2,7 +2,7 @@
 
 This document describes the internal structure, dependency rules and runtime flows of `mfe-admin`. The design is in the [LLD](docs/lld/mfe-admin-lld.md); the decisions are in the [ADRs](docs/adr); the metrics are in [docs/observability/metrics.md](docs/observability/metrics.md).
 
-`mfe-admin` is the **Module Federation remote `admin`** (`ownerDomain: iam`). It exposes `./App` with no props, and web-shell mounts it at `/t/<slug>/admin/*`. The same code also runs as a **standalone page** (`npm run dev` on port 5006, and the image's `/`). It is built with React 19, React Router 7, TanStack Query 5, Tailwind 4 with daisyUI 5, and Rsbuild 2 using the platform preset. The image is nginx (unprivileged) on port 8080.
+`mfe-admin` is the **Module Federation remote `admin`** (`ownerDomain: iam`). It exposes `./App` with no props, and web-shell mounts it at `/t/<slug>/admin/*`. The same code also runs as a **standalone page** (`npm run dev` on port 5006, and the image's `/`). It is built with React 19, React Router 7, TanStack Query 5, Tailwind 4 (utilities only; tokens and component classes are web-shell's master CSS), and Rsbuild 2 using the platform preset. The image is nginx (unprivileged) on port 8080.
 
 One build makes two environments: the **remote** (`remoteEntry.js` and chunks, the platform SDK taken from the shell) and the **standalone** page (the SDK bundled).
 

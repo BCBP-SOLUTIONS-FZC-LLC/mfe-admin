@@ -82,7 +82,7 @@ module.exports = {
     },
     {
       name: 'no-telemetry-libraries',
-      comment: 'Metrics, traces and vitals go through the platform SDK only (ADR 0007), never OpenTelemetry, a Prometheus client or web-vitals directly.',
+      comment: 'Metrics, traces and vitals go through the platform SDK only (ADR 0006), never OpenTelemetry, a Prometheus client or web-vitals directly.',
       severity: 'error',
       from: { path: '^src/' },
       to: { path: 'node_modules/(@opentelemetry|prom-client|web-vitals)/' },
