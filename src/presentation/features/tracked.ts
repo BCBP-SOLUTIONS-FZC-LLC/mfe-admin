@@ -1,4 +1,4 @@
-// Queries and mutations that record the iam_admin_* metrics through the telemetry port: a query
+// Queries and mutations that record the iam_admin_* metrics, a trace span and the log of a fault through the telemetry port: a query
 // measures its load (success or error; a superseded or aborted load is never counted), a mutation
 // measures its write (success, failure for a rejection, error for a fault). A successful write
 // invalidates the keys it names, and a DENY_ROLE_INSUFFICIENT answer asks for a session-context
@@ -33,12 +33,12 @@ export function useTrackedQuery<T>(o: QueryOptions<T>) {
     queryFn: async ({ signal }) => {
       const load = telemetry.loadStarted(o.resource)
       try {
-        const data = await o.queryFn(signal)
+        const data = await telemetry.trace('load', o.resource, () => o.queryFn(signal))
         load.finish('success')
         return data
       } catch (error) {
         const outcome = problems.loadOutcomeOf(error)
-        if (outcome) load.finish(outcome)
+        if (outcome) load.finish(outcome, error)
         throw error
       }
     },
@@ -65,12 +65,12 @@ export function useTrackedInfiniteQuery<P>(o: InfiniteOptions<P>) {
     queryFn: async ({ pageParam, signal }) => {
       const load = telemetry.loadStarted(o.resource)
       try {
-        const page = await o.queryFn(pageParam, signal)
+        const page = await telemetry.trace('load', o.resource, () => o.queryFn(pageParam, signal))
         load.finish('success')
         return page
       } catch (error) {
         const outcome = problems.loadOutcomeOf(error)
-        if (outcome) load.finish(outcome)
+        if (outcome) load.finish(outcome, error)
         throw error
       }
     },
@@ -93,12 +93,12 @@ export function useTrackedMutation<V, R>(o: MutationOptions<V, R>) {
     mutationFn: async (variables) => {
       const write = telemetry.actionStarted(o.action)
       try {
-        const result = await o.mutationFn(variables)
+        const result = await telemetry.trace('action', o.action, () => o.mutationFn(variables))
         write.finish('success')
         return result
       } catch (error) {
         const outcome = problems.outcomeOf(error)
-        if (outcome) write.finish(outcome)
+        if (outcome) write.finish(outcome, error)
         // The hints were stale: ask for fresh ones, without waiting (the message is already known).
         if (problems.isRoleDenied(error)) void refreshSession()
         throw error

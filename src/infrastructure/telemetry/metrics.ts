@@ -129,6 +129,8 @@ export function createMetricsTelemetry(clock: Clock = () => performance.now()): 
     stepUpRequested(action) {
       recordMetric('stepUpRequests', 1, { action })
     },
+    // Spans and logs are ./observability.ts's (this adapter is only the metrics).
+    trace: (_kind, _name, fn) => fn(),
   }
 }
 

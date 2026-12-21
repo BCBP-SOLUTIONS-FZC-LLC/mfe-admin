@@ -8,7 +8,7 @@ import AdminProviders from '../../../src/app/providers/AdminProviders'
 import { createAdminServices } from '../../../src/app/providers/composition'
 import { createQueryClient } from '../../../src/app/providers/queryClient'
 import { useAdminServices, useProvidedServices } from '../../../src/presentation/features/services'
-import { metricsTelemetry } from '../../../src/infrastructure/telemetry/metrics'
+import { adminTelemetry } from '../../../src/infrastructure/telemetry/observability'
 import { fakeTelemetry } from '../../fixtures/services'
 import { withServices } from '../../fixtures/services'
 
@@ -39,8 +39,8 @@ describe('AdminProviders', () => {
 
   it('wires the metrics telemetry when no outer provider supplies services', () => {
     const { result } = renderHook(() => useAdminServices(), { wrapper: AdminProviders })
-    expect(result.current.telemetry).toBe(metricsTelemetry)
-    expect(createAdminServices().telemetry).toBe(metricsTelemetry)
+    expect(result.current.telemetry).toBe(adminTelemetry)
+    expect(createAdminServices().telemetry).toBe(adminTelemetry)
   })
 
   it('uses the services an outer provider (a test) supplies', () => {

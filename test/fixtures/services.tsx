@@ -55,6 +55,7 @@ export function fakeTelemetry() {
     loadStarted: (resource) => measurement(`load:${resource}`),
     actionStarted: (action) => measurement(`action:${action}`),
     stepUpRequested: (action) => void calls.push(`stepUp:${action}`),
+    trace: (_kind, _name, fn) => fn(),
   }
   return { telemetry, calls }
 }

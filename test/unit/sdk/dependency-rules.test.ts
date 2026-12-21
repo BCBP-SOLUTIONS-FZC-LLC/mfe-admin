@@ -96,6 +96,15 @@ describe('the SDK is used, not reimplemented', () => {
     expect(offenders(/\b(loadManifest|loadRemote|registerNavigator|initializeAuth|createOidcProvider|setTokenSource|setAuthorizer|setFlagProvider|startVersionPolling)\b/)).toEqual([])
   })
 
+  it('traces with frontend-sdk/tracing in src/infrastructure/telemetry/observability.ts only, and logs from infrastructure only', () => {
+    expect(offenders(/\b(getTracer|withSpan|bindTraceContext|injectTraceHeaders|currentTraceId)\b/, { 'src/infrastructure/telemetry/observability.ts': 'the one place spans are made' })).toEqual([])
+    const inInfrastructure = sources.filter(({ text }) => /\bgetLogger\b/.test(text)).map(({ file }) => file)
+    expect(inInfrastructure.filter((file) => !file.startsWith('src/infrastructure/'))).toEqual([])
+    expect(inInfrastructure.length).toBeGreaterThan(0)
+    // No hand-made trace headers or telemetry beacons: the SDK's client sends traceparent, the shell exports.
+    expect(offenders(/\b(traceparent|tracestate|sendBeacon|\/otel\/v1)\b/i)).toEqual([])
+  })
+
   it('logs with getLogger only, never console (the SDK writes warn and error to the console while logging is off)', () => {
     expect(offenders(/\bconsole\.(log|info|warn|error|debug)\(/)).toEqual([])
   })

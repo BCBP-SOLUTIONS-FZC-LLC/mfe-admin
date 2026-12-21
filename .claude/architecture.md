@@ -41,7 +41,7 @@ docs/                 lld/ (design + handoffs), adr/ (0001 to 0005), architectur
 | `infrastructure` | `application`, `domain`, `shared` |
 | `shared` | nothing of ours |
 
-Only `app/` and `presentation/features/` import TanStack Query. Only `infrastructure/telemetry/metrics.ts` creates metrics. Only `infrastructure/configuration/standalone.ts` reads the environment. The source of truth is `.dependency-cruiser.cjs` (`MAY_DEPEND_ON`, `VENDOR_ALLOWED`) and `test/unit/architecture/layers.test.ts`; keep this table equal to them.
+Only `app/` and `presentation/features/` import TanStack Query. Only `infrastructure/telemetry/metrics.ts` creates metrics, and only `infrastructure/telemetry/observability.ts` makes spans; logs (`getLogger`) are written from `infrastructure/` only. All three go through the SDK (`/metrics`, `/logging`, `/tracing`) and reach `application/` and `presentation/` only as the `AdminTelemetry` port. Only `infrastructure/configuration/standalone.ts` reads the environment. The source of truth is `.dependency-cruiser.cjs` (`MAY_DEPEND_ON`, `VENDOR_ALLOWED`) and `test/unit/architecture/layers.test.ts`; keep this table equal to them.
 
 ## Build
 

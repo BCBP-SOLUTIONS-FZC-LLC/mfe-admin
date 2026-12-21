@@ -13,7 +13,7 @@ import { problemReader } from '../../infrastructure/api/problem'
 import { createNavigation } from '../../infrastructure/federation/navigation'
 import { createExportJobStore } from '../../infrastructure/storage/exportJobs'
 import type { ApiScope } from '../../infrastructure/api/scope'
-import { metricsTelemetry } from '../../infrastructure/telemetry/metrics'
+import { adminTelemetry } from '../../infrastructure/telemetry/observability'
 import { APP_ID } from '../../shared/constants/app'
 
 /**
@@ -44,7 +44,7 @@ export interface CompositionOptions {
 export function createAdminServices(o: CompositionOptions = { tenantId: () => undefined }): AdminServices {
   const scope: ApiScope = { client: o.client ?? lazyApiClient(), tenantId: o.tenantId }
   return {
-    telemetry: metricsTelemetry,
+    telemetry: adminTelemetry,
     navigation: createNavigation(o.workspacePrefix ?? ''),
     problems: problemReader,
     exportJobs: createExportJobStore(),

@@ -167,7 +167,7 @@ src/
 │   ├── configuration/                messages.ts, locales/en.json, locales/en/<screen>.json, standalone.ts (the standalone start-up: page identity and runtime config; the only reader of the environment)
 │   ├── federation/navigation.ts      the AdminNavigation adapter (SDK navigate() with the workspace prefix from the session context), UPGRADE_PATH, SEATS_PATH (`/billing/seats?buy=<n>`)
 │   ├── storage/exportJobs.ts         the ExportJobStore on the SDK's storage('admin')
-│   └── telemetry/metrics.ts          Tier 3 instruments and the AdminTelemetry adapter
+│   └── telemetry/                    metrics.ts (Tier 3 instruments, the metrics half of AdminTelemetry), observability.ts (the logs of faults and the trace spans, over metrics.ts: the AdminTelemetry the app uses)
 └── shared/                           depends on nothing of ours: constants/app.ts (APP_ID = 'admin'), hooks/useFocusTrap.ts
 ```
 
@@ -242,7 +242,8 @@ The rule is inherited: anything the SDK provides is used from the SDK through pu
 | API calls | `useApiClient()` or `createApiClient({ mfe: 'admin' })` with route templates that start at `/v1/…` (`/v1/tenants/:id/members`; the client adds the same-origin `/api` prefix, as web-shell's `iam.ts` does for `/v1/me/session-context`; group mapping and delegation paths already carry `/api/v1` in their Swagger, so the adapter must not double it), wrapped by TanStack Query hooks in `features/*` (ADR 0001) | `infrastructure/api/*`, `features/*` |
 | API errors | `isProblemError` (`/problem`), `problemMessage` (`/i18n`) | `infrastructure/api/problem.ts`, `LoadFailed` |
 | Route naming | `useRouteTemplate` | every page |
-| Logs | `getLogger({ mfe: 'admin' })` (`/logging`): a failed load is a `warn` with the error and resource (redacted by the SDK, exported by the shell) | `features/*`, API adapters |
+| Logs | `getLogger({ mfe: 'admin' })` (`/logging`): a load that finishes `error` is a `warn` (`admin load failed`), a write that does is an `error` (`admin write failed`), each once, with the resource or action and the problem's `status`, `errorCode` and `traceId`, never the server's `detail`; a business rejection is not logged. The SDK redacts, the shell exports | `infrastructure/telemetry/observability.ts` (through the `AdminTelemetry` port), `metrics.ts` and `configuration/standalone.ts` (one-off warnings) |
+| Traces | `withSpan` (`/tracing`): every load and write runs in a span `admin.load.<resource>` or `admin.action.<action>`, so the SDK HTTP client's request span is its child and `traceparent` goes to the gateway (own origin only). Before the shell starts tracing, or when telemetry is off, spans are no-ops | `infrastructure/telemetry/observability.ts`, called by `presentation/features/tracked.ts` through `telemetry.trace` |
 | Metrics | `getServiceMeter({ mfe: 'admin' })` (`/metrics`): Tier 3 `iam_admin_loads_total`, `iam_admin_load_duration_seconds`, `iam_admin_actions_total`, `iam_admin_action_duration_seconds`, `iam_admin_step_up_requests_total` ; the SDK injects `domain` (`iam`), `service` (`admin`), `environment` and enforces the observability standard; the shell exports. Inventory and rules: [`docs/observability/metrics.md`](../observability/metrics.md) | `infrastructure/telemetry/metrics.ts` (through the `AdminTelemetry` port) |
 | Messages, dates, numbers | `registerNamespace('admin', …)`, `useT('admin')`, `formatDate`, `formatNumber`, `useLocale` | components |
 | Per-app storage | `storage('admin')` | the audit export job list, key `auditExports` (`infrastructure/storage/exportJobs.ts`, §10) |
@@ -324,7 +325,7 @@ Each load is a TanStack query through `useTrackedQuery` (`presentation/features/
 
 | Load result | Handling |
 |---|---|
-| SDK `ApiError` | Logged once at `warn`; the page shows `LoadFailed` with `problemMessage` and Retry, and "Copy details" with `traceId` |
+| SDK `ApiError` | Logged once at `warn` by `observability.ts` (status, `errorCode`, `traceId`); the page shows `LoadFailed` with `problemMessage` and Retry, and "Copy details" with `traceId` |
 | Any other throw | Reaches the page's `MFEErrorBoundary` |
 
 ## 7. Key Flows

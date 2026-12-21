@@ -75,10 +75,10 @@ module.exports = {
     {
       name: 'presentation-no-sdk-data-access',
       comment:
-        'Presentation never touches the SDK\'s storage, metrics or runtime config directly: those are infrastructure (storage/, telemetry/, configuration/), injected or reached through use cases.',
+        'Presentation never touches the SDK\'s storage, metrics, logging, tracing or runtime config directly: those are infrastructure (storage/, telemetry/, configuration/), injected or reached through use cases and the telemetry port.',
       severity: 'error',
       from: { path: '^src/presentation/' },
-      to: { path: '@bcbp-solutions-fzc-llc/frontend-sdk/dist/(storage|metrics|config)/' },
+      to: { path: '@bcbp-solutions-fzc-llc/frontend-sdk/dist/(storage|metrics|logging|tracing|config)/' },
     },
     {
       name: 'no-telemetry-libraries',
