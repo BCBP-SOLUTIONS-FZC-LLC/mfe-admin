@@ -209,12 +209,12 @@ export default function InviteDialog({
           <div role="alert" className="flex flex-wrap items-center gap-2 text-sm font-medium text-red-600">
             <span>{problemText(invite.error)}</span>
             <ProblemDetails error={invite.error} />
-            {onBuySeats && problems.isSeatLimit(invite.error) && (
-              <button type="button" className={btnPrimary} onClick={onBuySeats}>
-                {t('invite.buySeats')}
-              </button>
-            )}
           </div>
+        )}
+        {invite.isError && onBuySeats && problems.isSeatLimit(invite.error) && (
+          <button type="button" className={`${btnPrimary} self-start`} onClick={onBuySeats}>
+            {t('invite.buySeats')}
+          </button>
         )}
 
         <div className="flex justify-end gap-2 border-t border-aura-border pt-4">
