@@ -18,6 +18,7 @@ import { useLevelText } from '../../components/identity/DepartmentLabel'
 import type { DepartmentDirectory } from '../../features/identity/useDepartmentDirectory'
 import { useInviteMember } from '../../features/members/useMembers'
 import { useProblemText } from '../../features/useProblemText'
+import { useAdminServices } from '../../features/services'
 
 const FAILURE_KEYS = {
   'email-invalid': 'invite.error.email',
@@ -43,15 +44,19 @@ export default function InviteDialog({
   seats,
   directory,
   actorIsOwner,
+  onBuySeats,
   onClose,
 }: {
   seats: SeatUsage
   directory: DepartmentDirectory
   actorIsOwner: boolean
+  /** Opens the seat purchase (Billing); given when the actor may buy seats. */
+  onBuySeats?: () => void
   onClose: () => void
 }) {
   const t = useT(APP_ID)
   const problemText = useProblemText()
+  const { problems } = useAdminServices()
   const levelText = useLevelText(directory)
   const invite = useInviteMember()
   const id = useId()
@@ -204,6 +209,11 @@ export default function InviteDialog({
           <div role="alert" className="flex flex-wrap items-center gap-2 text-sm font-medium text-red-600">
             <span>{problemText(invite.error)}</span>
             <ProblemDetails error={invite.error} />
+            {onBuySeats && problems.isSeatLimit(invite.error) && (
+              <button type="button" className={btnPrimary} onClick={onBuySeats}>
+                {t('invite.buySeats')}
+              </button>
+            )}
           </div>
         )}
 

@@ -493,7 +493,7 @@ Rendering rules (spec §9, inherited from IAM): every error body is RFC 9457 `ap
 | Failure | Behaviour |
 |---|---|
 | Rule refuses | Catalogue message; `iam_admin_actions_total{outcome="failure"}`; nothing sent |
-| `409 SEAT_LIMIT_REACHED` | Upgrade prompt for seats |
+| `409 SEAT_LIMIT_REACHED` | Upgrade prompt for seats; on a submitted invitation (stale meter) the message plus **Buy seats** (`navigation.buySeats(1)`, owner and admin only), the form kept |
 | `409 INVITATION_ALREADY_EXISTS`, `429 REINVITE_TOO_SOON`, `429 INVITE_RATE_LIMITED` | "Already invited", "Invited less than an hour ago", "Try again later" |
 | `422 LAST_OWNER_REMOVAL` | "A workspace must keep at least one owner" |
 | `409 WORKFLOW_RESOLUTION_REQUIRED` | `ResolutionDialog` (§7.4) |
@@ -594,3 +594,4 @@ Layout and stack as `mfe-tender` (Rstest with `@rstest/coverage-istanbul`, happy
 | 21 | **R&G's Swagger omits `403 GRANT_LEVEL_INSUFFICIENT`** on `PUT …/retention` (the shared `reference` collection; found in R&G's code, `application/corpus/retention.py`). The pinned file does not list it, so no contract test can. Ask R&G to document it | R&G |
 | 22 | **E9 reads no tender titles**: Tender has no batch read, so a tender collection shows its tender ID with Copy. Join `tender_id` when it exists | Tender |
 | 23 | **E9 against a running R&G, and in the real shell.** R&G is built, not deployed; the gateway needs a route for `/api/v1/collections`, web-shell the Admin sub-menu entry ([e9-knowledge-web-shell-handoff.md](e9-knowledge-web-shell-handoff.md)), and the pages need a Playwright case (both themes, 360 px). Also open: grants are read once at 500 (a notice says there may be more); E9's tabs lack arrow-key navigation and `aria-controls` (as E1's) | Platform, web-shell |
+| 24 | **Commercial spec v0.2 (13 Dec 2026), the seat hand-off.** Done: "Upgrade plan" opens `/t/<slug>/billing/seats?buy=<n>` with `n = active + invited + 1 − licensed` (at least 1, §5.4). Seats are a hard cap, so no copy here promises a grace period (spec §12 C-3). Done: a `409 SEAT_LIMIT_REACHED` on a submitted invitation (the meter was stale) shows the message and a **Buy seats** button that hands off with `buy=1` (a button, not an automatic move, so the typed form is not lost). Open: the billing remote (`mfe-billing`) is not built, so until then the hand-off ends at the shell's load-failure state | mfe-admin, Commercial Team |
