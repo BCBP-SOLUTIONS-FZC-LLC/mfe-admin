@@ -30,6 +30,25 @@ const heading = (name: string) => screen.findByRole('heading', { name }, { timeo
 const requests = (re: RegExp) => iam.requests().filter((r) => re.test(r))
 
 describe('invite with the seat limit', () => {
+  it('a stale meter: IAM refuses the invitation, the dialog offers Buy seats, and it opens billing with one seat', async () => {
+    const { registerNavigator } = await import('@bcbp-solutions-fzc-llc/frontend-sdk/nav')
+    const navigator = rs.fn()
+    iam.state.tenant['licensed_seats'] = 4
+    openApp()
+    registerNavigator(navigator) // after openApp: starting the platform installs the harness's own
+    await screen.findByText('3 of 4 seats used (3 active, 0 invited)', undefined, { timeout: 4000 })
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite user' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Invite user' })
+    await userEvent.type(within(dialog).getByLabelText('Email'), 'late@example.com')
+    await userEvent.type(within(dialog).getByLabelText('Full name'), 'Late Comer')
+    iam.state.tenant['licensed_seats'] = 3 // someone else took the last seat after the meter loaded
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("You've reached your seat limit")
+    expect(within(dialog).getByLabelText('Email')).toHaveValue('late@example.com')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Buy seats' }))
+    expect(navigator).toHaveBeenCalledWith('billing', '/t/acme/billing/seats?buy=1', undefined)
+  })
+
   it('invites until the seats are full, gets the upgrade prompt, and invites again after revoking one', async () => {
     iam.state.tenant['licensed_seats'] = 4 // three members and one free seat
     openApp()

@@ -52,6 +52,26 @@ describe('useTrackedQuery', () => {
     expect(h.calls).toEqual(['load:seat_usage:error'])
   })
 
+  it('runs the load in a trace span and hands the fault to the measurement for its log', async () => {
+    const traces: string[] = []
+    const errors: unknown[] = []
+    const fault = problem(500, 'INTERNAL')
+    const h = setup({
+      services: {
+        telemetry: {
+          loadStarted: () => ({ finish: (_o, e) => void errors.push(e) }),
+          actionStarted: () => ({ finish: () => {} }),
+          stepUpRequested: () => {},
+          trace: (kind, name, fn) => (traces.push(`${kind}:${name}`), fn()),
+        },
+      },
+    })
+    const { result } = renderHook(() => useTrackedQuery({ resource: 'seat_usage', queryKey: key, queryFn: async () => { throw fault } }), { wrapper: h.wrapper })
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(traces).toEqual(['load:seat_usage'])
+    expect(errors).toEqual([fault])
+  })
+
   it('does not count a load the caller aborted (a superseded load)', async () => {
     const h = setup()
     const { result } = renderHook(() => useTrackedQuery({ resource: 'seat_usage', queryKey: key, queryFn: async () => { throw new AbortedError() } }), { wrapper: h.wrapper })

@@ -1,6 +1,6 @@
 # Constitution refactoring outputs (mfe-admin)
 
-The remaining required outputs of the Frontend Architecture Constitution's "Required Output For Architecture Refactoring", as of 2026-11-25. Items 1 and 2 (assessment, violations) are in [constitution-assessment.md](constitution-assessment.md); item 7 (ADRs) is `docs/adr/0001` to `0005`. This remote was built to the constitution, so items 8 to 10 were small: the one structural fix (use cases, ADR 0004) kept every screen, route and test, and changed no public contract.
+The remaining required outputs of the Frontend Architecture Constitution's "Required Output For Architecture Refactoring", as of 2026-12-21 (first written 2026-11-25). Items 1 and 2 (assessment, violations) are in [constitution-assessment.md](constitution-assessment.md); item 7 (ADRs) is `docs/adr/0001` to `0006`. This remote was built to the constitution, so items 8 to 10 were small: the one structural fix (use cases, ADR 0004) kept every screen, route and test, and changed no public contract.
 
 ## 3. Target architecture
 
@@ -15,7 +15,7 @@ flowchart TD
     Infra["infrastructure: api adapters, configuration, storage, telemetry, federation"]
     Shared["shared: constants, hooks"]
   end
-  IAM["IAM services (org-membership, user-profile, catalog, group-mapping, audit, delegation)"]
+  IAM["IAM services (org-membership, user-profile, catalog, group-mapping, audit, delegation) and R&G collections (E9)"]
   Shell -->|"mounts ./App, SDK hooks"| App
   App --> Pres
   App -->|"injects adapters"| Infra
@@ -50,8 +50,9 @@ The constitution's structure against `src/` today. A folder is created when its 
 
 ## 5. Dependency cleanup plan
 
-Checked 2026-11-25 against `package.json` and the import graph:
+Checked 2026-12-21 against `package.json` and the import graph:
 
+- Removed 2026-12-21: `daisyui` (unused since the shell's master CSS replaced the local tokens, ADR 0003).
 - Removed: `vitest`, `@vitest/coverage-v8`, `@vitejs/plugin-react` (ADR 0005); `vite` is gone from the lockfile.
 - No unused dependency remains: each is imported, or named by a config (Rsbuild, PostCSS, Tailwind, ESLint, TypeScript).
 - `happy-dom` is 21.x through `overrides` (Rstest's peer range says 20.x, which has open high advisories); `npm audit` reports 0.
@@ -72,3 +73,5 @@ Checked 2026-11-25 against `package.json` and the import graph:
 | 8 | Common identity package for the shared components | Open, owner undecided (LLD §15 #5) |
 | 9 | Session-context refresh in the SDK | Done: SDK `1.0.0-alpha.10` `useRefreshSessionContext`, used by `useSessionRefresh` (LLD §15 #15); only IAM's P-35 cache lag is open |
 | 10 | Zustand, only if state shared across screens appears | Not needed today (ADR 0002) |
+| 11 | Master CSS from web-shell instead of local Aura tokens and daisyUI | Done 2026-12-18 (ADR 0003 update) |
+| 12 | Logs, metrics and traces through the SDK only, with spans and fault logs | Done (ADR 0006) |

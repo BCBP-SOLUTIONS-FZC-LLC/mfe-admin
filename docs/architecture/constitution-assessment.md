@@ -1,6 +1,6 @@
 # Frontend Architecture Constitution: assessment (mfe-admin)
 
-Assessment of `mfe-admin` against the Frontend Architecture Constitution 1.0, as of 2026-11-25. It is built to the constitution from the first commit, so there is no migration: this records where it complies, the deviations (with their ADRs), and what is still open.
+Assessment of `mfe-admin` against the Frontend Architecture Constitution 1.0, as of 2026-12-21 (first written 2026-11-25). It is built to the constitution from the first commit, so there is no migration: this records where it complies, the deviations (with their ADRs), and what is still open.
 
 ## 1. Assessment
 
@@ -13,15 +13,15 @@ Assessment of `mfe-admin` against the Frontend Architecture Constitution 1.0, as
 | Server state: TanStack Query | **Compliant** (no deviation): used for every read and write, one `QueryClient` per mount, keys include the workspace slug | ADR 0001 |
 | Client state: Zustand | **Approved deviation**: React state, the URL and the SDK's storage | ADR 0002 |
 | Shared cross-MFE state from the shell | Compliant: user, permissions, session context, read-only and step-up come from SDK hooks and are not copied | LLD §5 |
-| API access through repositories | Compliant: six domain ports, one HTTP adapter each on the SDK `ApiClient`, contract-tested against the pinned Swagger | `test/contract` |
+| API access through repositories | Compliant: domain ports with one HTTP adapter each (IAM's six, plus Retrieval & Generation's collections, E9) on the SDK `ApiClient`, contract-tested against the pinned Swagger | `test/contract` |
 | Runtime configuration | Compliant: nothing environment-specific is compiled in; the standalone page reads `/config/runtime.json` | LLD §12 |
 | Module Federation, runtime-configurable remote | Compliant: manifest entry with SRI, `ownerDomain: iam`, the SDK taken from the shell | LLD §4 |
 | Authentication centralised in the shell | Compliant: no token, cookie or identity header is seen or sent | LLD §13 |
 | Shared libraries: no domain logic shared | Compliant today; the identity components are to move to a common package that holds no IAM rules | LLD §15 #5 |
-| Design system | **Interim deviation**: Tailwind and daisyUI, with the identity components kept in one place | ADR 0003 |
+| Design system | **Interim deviation, narrower**: no daisyUI and no local tokens since 2026-12-18; web-shell's master CSS owns the tokens and component classes, this remote ships Tailwind utilities only. Identity components stay local | ADR 0003 |
 | Testing standards | **Approved deviation**: Rstest instead of Vitest (ADR 0005). Otherwise compliant: unit, contract, integration, e2e, axe and browser suites, a 95% gate, domain files above 90% | ARCHITECTURE.md |
 | Accessibility (WCAG 2.1 AA) | Verified in jsdom for every screen and dialog and in Chromium for the standalone page, colour contrast included; no real-session browser run yet | `test/unit/a11y`, `test/browser` |
-| Observability standard | Compliant: five Tier 3 `iam_admin_*` metrics through the SDK, validated against the registry and the inventory page in CI | docs/observability/metrics.md |
+| Observability standard | Compliant: five Tier 3 `iam_admin_*` metrics, trace spans on every load and write, and one log per fault, all through the SDK only (`/metrics`, `/tracing`, `/logging`), enforced by arch-lint and `dependency-rules.test.ts`; metrics validated against the registry and the inventory page in CI. Error boundaries: `MFEErrorBoundary` per page. The shell owns the telemetry provider | ADR 0006, docs/observability/metrics.md |
 
 The other required outputs (target diagram, folder restructuring plan, dependency cleanup plan, migration roadmap) are in [refactoring-plan.md](refactoring-plan.md).
 

@@ -12,7 +12,7 @@
 | Upstream contracts | platform-reactcommon LLD and design doc (`docs/lld/platform-reactcommon-lld.md`, `docs/design/frontend-sdk-design.md`); `iam-product-screen-spec.md`; the IAM services' Swagger and R&G's `docs/swagger/swagger.yaml` (§14 contract tests); `llm-product-screen-spec.md` v0.4 for E9 |
 | Host | `web-shell`, mounting this remote at `/t/<slug>/admin/*` with `RemoteBoundary remote="admin"`, no props, `ownerDomain: iam`. **web-shell mounts it** (`0.5.0` first, checked 2026-11-26; `0.7.1` serves SDK alpha.12 and E9's permissions; at 0.5.0: routes for `dashboard`, `tenders`, `drafting`, `workflows`, `admin` and `me`; the manifest entry and `remotes.allowedOrigins` are per environment; it draws the frame and the Admin sub-menu); see [web-shell-iam-handoff.md](web-shell-iam-handoff.md) |
 | Platform SDK | `@bcbp-solutions-fzc-llc/frontend-sdk` `1.0.0-alpha.12` (peer `^1.0.0-alpha.12`, provided by the shell, whose `main` is on alpha.12); `webpack-preset` and `eslint-plugin` `1.0.0-alpha.12`. Never newer than web-shell's |
-| Runtime | React 19, React Router 7, Tailwind 4 + daisyUI 5; Rsbuild 2 (Rspack); nginx on port 8080 (all inherited) |
+| Runtime | React 19, React Router 7, Tailwind 4 (the tokens and component classes come from web-shell's master CSS); Rsbuild 2 (Rspack); nginx on port 8080 (all inherited) |
 | Source of requirements | `iam-product-screen-spec.md` v0.1 (19 Nov 2026), screens E1–E7, E9 (the LLM part: `llm-product-screen-spec.md` v0.4, hand-off `docs/lld/e9-knowledge-web-shell-handoff.md`) and the shared components of §7. Section references "§" below are to that spec unless stated |
 | Siblings | `mfe-tender` (`docs/lld/mfe-tender-lld.md`, whose structure this follows) and `mfe-dashboard` |
 | Not in this remote | `mfe-me` (G1–G6, separate remote, §2.3), C16 (inside `mfe-tender`), A1 sign-up, operator console O1–O4, A2/A4/A5/A6/A8 (web-shell). Reasoning in §2.2 |
@@ -145,7 +145,7 @@ src/
 │   ├── providers/                    composition.ts (the HTTP adapters, telemetry and navigation: the only wiring point), AdminProviders.tsx (one QueryClient per mount, cleared on unmount; the services), queryClient.ts (retry rules)
 │   ├── bootstrap/                    main.tsx (standalone entry), remote.ts (the remote build's placeholder entry)
 │   ├── layouts/                      AdminLayout (page outlet, per-page MFEErrorBoundary; the shell draws the Admin sub-menu)
-│   └── styles/                       index.css (Tailwind, daisyUI), aura.css and daisyAuraBridge.css (the dashboard's Aura tokens, copied)
+│   └── styles/                       index.css (Tailwind's entry only; the Aura tokens, base and components are web-shell's `src/shared/ui/index.css`)
 ├── presentation/                     UI (application, domain, shared)
 │   ├── pages/                        UsersPage, UserDetailPage, DepartmentsPage, GroupMappingsPage, SettingsPage, AuditPage, AuditExportsPage, KnowledgePage, KnowledgeCollectionPage, and one folder per screen for its parts (users/, user/, departments/, mappings/, knowledge/, settings/, audit/). No SsoPage: E4 is wireframe only
 │   ├── components/                   styles.ts (card, table, button and input classes), Dialog, Drawer, ConfirmDialog, ConflictDialog, ResolutionDialog, LoadFailed, ProblemDetails ("Copy details" with traceId), SeatMeter, SectionPlaceholder; identity/ (Avatar, UserChip, DepartmentLabel, MemberPicker, RoleBadge, MemberBadges: interim copies of what the shared package will replace, ADR 0003)
@@ -167,7 +167,7 @@ src/
 │   ├── configuration/                messages.ts, locales/en.json, locales/en/<screen>.json, standalone.ts (the standalone start-up: page identity and runtime config; the only reader of the environment)
 │   ├── federation/navigation.ts      the AdminNavigation adapter (SDK navigate() with the workspace prefix from the session context), UPGRADE_PATH, SEATS_PATH (`/billing/seats?buy=<n>`)
 │   ├── storage/exportJobs.ts         the ExportJobStore on the SDK's storage('admin')
-│   └── telemetry/metrics.ts          Tier 3 instruments and the AdminTelemetry adapter
+│   └── telemetry/                    metrics.ts (Tier 3 instruments, the metrics half of AdminTelemetry), observability.ts (the logs of faults and the trace spans, over metrics.ts: the AdminTelemetry the app uses)
 └── shared/                           depends on nothing of ours: constants/app.ts (APP_ID = 'admin'), hooks/useFocusTrap.ts
 ```
 
@@ -194,12 +194,12 @@ This is the SemVer surface. Same model as `mfe-tender` §4 (inherited).
 
 ### 4.2 Shared modules
 
-`sharedFor('remote')` offers React, React DOM, `@opentelemetry/api` and every SDK subpath as strict singletons (`import: false` for the SDK, never bundled). Subpaths used here: `/auth`, `/config`, `/http` (see §5), `/i18n`, `/logging`, `/metrics`, `/nav`, `/problem`, `/react`, `/storage`. The build consumes only what `src/` imports; `remoteEntry.js` contains:
+`sharedFor('remote')` offers React, React DOM, `@opentelemetry/api` and every SDK subpath as strict singletons (`import: false` for the SDK, never bundled). Subpaths used here: `/auth`, `/config`, `/http` (see §5), `/i18n`, `/logging`, `/metrics`, `/nav`, `/problem`, `/react`, `/storage`, `/tracing`. The build consumes only what `src/` imports; `remoteEntry.js` contains:
 
 | Share key | `requiredVersion` | Notes |
 |---|---|---|
 | `react`, `react/jsx-runtime` | `^19.0.0` | strict singleton |
-| `@bcbp-solutions-fzc-llc/frontend-sdk/{auth,config,http,i18n,logging,metrics,nav,problem,react,storage}` | `^1.0.0-alpha.12` (the preset's SDK version) | `import: false`: never bundled, no fallback; the load fails without the shell's copy |
+| `@bcbp-solutions-fzc-llc/frontend-sdk/{auth,config,http,i18n,logging,metrics,nav,problem,react,storage,tracing}` | `^1.0.0-alpha.12` (the preset's SDK version) | `import: false`: never bundled, no fallback; the load fails without the shell's copy |
 
 `react-dom` is used only by the standalone entry, and `@opentelemetry/api` not at all, so neither appears in the remote. `react-router-dom` is **not** shared; the remote brings its own router (§4.4). TanStack Query is bundled in the remote (not shared), one `QueryClient` per mount (ADR 0001). The integration test `remote-entry.test.tsx` from `mfe-dashboard` and `mfe-tender` is carried over: every share key is one the shell provides, no SDK code is in the bundle, CSS integrity, assets from the remote's public path, nothing environment-specific compiled in.
 
@@ -242,7 +242,8 @@ The rule is inherited: anything the SDK provides is used from the SDK through pu
 | API calls | `useApiClient()` or `createApiClient({ mfe: 'admin' })` with route templates that start at `/v1/…` (`/v1/tenants/:id/members`; the client adds the same-origin `/api` prefix, as web-shell's `iam.ts` does for `/v1/me/session-context`; group mapping and delegation paths already carry `/api/v1` in their Swagger, so the adapter must not double it), wrapped by TanStack Query hooks in `features/*` (ADR 0001) | `infrastructure/api/*`, `features/*` |
 | API errors | `isProblemError` (`/problem`), `problemMessage` (`/i18n`) | `infrastructure/api/problem.ts`, `LoadFailed` |
 | Route naming | `useRouteTemplate` | every page |
-| Logs | `getLogger({ mfe: 'admin' })` (`/logging`): a failed load is a `warn` with the error and resource (redacted by the SDK, exported by the shell) | `features/*`, API adapters |
+| Logs | `getLogger({ mfe: 'admin' })` (`/logging`): a load that finishes `error` is a `warn` (`admin load failed`), a write that does is an `error` (`admin write failed`), each once, with the resource or action and the problem's `status`, `errorCode` and `traceId`, never the server's `detail`; a business rejection is not logged. The SDK redacts, the shell exports | `infrastructure/telemetry/observability.ts` (through the `AdminTelemetry` port), `metrics.ts` and `configuration/standalone.ts` (one-off warnings) |
+| Traces | `withSpan` (`/tracing`): every load and write runs in a span `admin.load.<resource>` or `admin.action.<action>`, so the SDK HTTP client's request span is its child and `traceparent` goes to the gateway (own origin only). Before the shell starts tracing, or when telemetry is off, spans are no-ops | `infrastructure/telemetry/observability.ts`, called by `presentation/features/tracked.ts` through `telemetry.trace` |
 | Metrics | `getServiceMeter({ mfe: 'admin' })` (`/metrics`): Tier 3 `iam_admin_loads_total`, `iam_admin_load_duration_seconds`, `iam_admin_actions_total`, `iam_admin_action_duration_seconds`, `iam_admin_step_up_requests_total` ; the SDK injects `domain` (`iam`), `service` (`admin`), `environment` and enforces the observability standard; the shell exports. Inventory and rules: [`docs/observability/metrics.md`](../observability/metrics.md) | `infrastructure/telemetry/metrics.ts` (through the `AdminTelemetry` port) |
 | Messages, dates, numbers | `registerNamespace('admin', …)`, `useT('admin')`, `formatDate`, `formatNumber`, `useLocale` | components |
 | Per-app storage | `storage('admin')` | the audit export job list, key `auditExports` (`infrastructure/storage/exportJobs.ts`, §10) |
@@ -324,7 +325,7 @@ Each load is a TanStack query through `useTrackedQuery` (`presentation/features/
 
 | Load result | Handling |
 |---|---|
-| SDK `ApiError` | Logged once at `warn`; the page shows `LoadFailed` with `problemMessage` and Retry, and "Copy details" with `traceId` |
+| SDK `ApiError` | Logged once at `warn` by `observability.ts` (status, `errorCode`, `traceId`); the page shows `LoadFailed` with `problemMessage` and Retry, and "Copy details" with `traceId` |
 | Any other throw | Reaches the page's `MFEErrorBoundary` |
 
 ## 7. Key Flows
@@ -437,7 +438,7 @@ Sign-out is the SDK's `useSignOut()`, offered by the shell's header menu; this r
 
 ### 7.13 E9 knowledge collections (Retrieval & Generation)
 
-The only screens here whose data is not IAM's: four R&G calls through the same `lazyApiClient` (the caller's own token, no identity header, no tenant ID in a path), in `infrastructure/api/knowledge.ts`, pinned against `test/contract/swagger/llm-retrieval-generation.yaml` (OpenAPI 3.1, R&G `7182bf9`).
+The only screens here whose data is not IAM's: four R&G calls through the same `lazyApiClient` (the caller's own token, no identity header, no tenant ID in a path), in `infrastructure/api/knowledge.ts`, pinned against `test/contract/swagger/llm-retrieval-generation.yaml` (OpenAPI 3.1, R&G `998d7fe`, LLD rev 2.208).
 
 | Call | Used for | Notes |
 |---|---|---|
@@ -493,7 +494,7 @@ Rendering rules (spec §9, inherited from IAM): every error body is RFC 9457 `ap
 | Failure | Behaviour |
 |---|---|
 | Rule refuses | Catalogue message; `iam_admin_actions_total{outcome="failure"}`; nothing sent |
-| `409 SEAT_LIMIT_REACHED` | Upgrade prompt for seats |
+| `409 SEAT_LIMIT_REACHED` | Upgrade prompt for seats; on a submitted invitation (stale meter) the message plus **Buy seats** (`navigation.buySeats(1)`, owner and admin only), the form kept |
 | `409 INVITATION_ALREADY_EXISTS`, `429 REINVITE_TOO_SOON`, `429 INVITE_RATE_LIMITED` | "Already invited", "Invited less than an hour ago", "Try again later" |
 | `422 LAST_OWNER_REMOVAL` | "A workspace must keep at least one owner" |
 | `409 WORKFLOW_RESOLUTION_REQUIRED` | `ResolutionDialog` (§7.4) |
@@ -581,16 +582,17 @@ Layout and stack as `mfe-tender` (Rstest with `@rstest/coverage-istanbul`, happy
 | 8 | **IAM questions that change screens:** IAM-FE-Q3 (seat grace date), Q4 (MFA and last-login columns), Q5 (member search and filters), Q9 (admin list of delegations, for the E2 header), Q12 (gateway-enforced step-up on reset MFA), Q14 (who may grant `tenant_admin`; the UI follows the HLD) | IAM |
 | 9 | **Observability.** The `iam_admin_*` inventory and rules are implemented (and checked by `test/unit/metrics`); the SLO and alert proposals are written ([`docs/observability/metrics.md`](../observability/metrics.md), proposed; label values are fixed when the code is written). **Checked 2026-11-25 against the SDK's `metric-registry.json` and `registry-vocab.json`:** `iam` is a registry domain, `admin` matches the service pattern, and no registry metric is named `iam_admin_*` or overlaps (the eight existing `iam_*` Tier 2 entries are server-side: auth events, tenant resolution, identity sync, realm operations, RLS, session revoke, lifecycle events). Left: whether to use the registered `operation` label instead of the custom `action` and `resource` labels; an owner for the recording rules, alerts, SLOs and dashboard in the platform's Prometheus/Grafana; source maps are removed, not uploaded for symbolication | mfe-admin, platform observability |
 | 10 What web-shell must add is in [web-shell-admin-contract-test-handoff.md](web-shell-admin-contract-test-handoff.md). | **Contract suite.** Add an `admin` spec and server entry to web-shell's browser tests; no test yet loads a real remote other than `dashboard` inside the real shell. **Progress 2026-11-25:** this repo's own browser suite (Chromium, the standalone page) and the whole-app e2e against a fake IAM are built; what is left is the joint test through a real web-shell, which needs web-shell's `/admin/*` route first | web-shell, mfe-admin |
-| 11 | **Theme and CSS ownership** when embedded (Tailwind and daisyUI shipped by each remote; same open question as `mfe-tender` #7) | web-shell, platform |
+| 11 | **Theme and CSS ownership** when embedded (**Resolved for this remote 2026-12-18:** the shell's master CSS owns tokens, base and components; this remote ships only the Tailwind utilities its markup uses, ADR 0003) | web-shell, platform |
 | 12 | **Realm gaps shown to users** (IAM-FE-Q13: G-5 password policy, G-6 local accounts, G-13 invitation acceptance). E1a and E6 copy must change when they close. Until G-13 is fixed, a user may sign in and still show as pending | Realm Provisioner, Event Consumer |
 | 13 | **Local development against IAM.** Agree whether dev uses the shell's `config/dev-platform.mjs` stand-ins, recorded fixtures, or a shared IAM dev environment, and who maintains the stub | mfe-admin, IAM |
 | 14 | ~~Remote name and split.~~ **Resolved 2026-11-25:** separate remotes, one per audience (`admin`, `me`), not one `mfe-iam`. Matches the target architecture and avoids a later remote-boundary refactor. Recorded in §2.3 and §4.1 | Frontend platform |
 | 15 | ~~Session-context refresh.~~ **Resolved 2026-11-26:** SDK `1.0.0-alpha.10` has `useRefreshSessionContext()` and web-shell `0.5.0` passes `refreshContext` and also reloads P-35 on focus (at most once a minute). `useSessionRefresh` calls the hook after a successful change to the caller's own roles (P-28) and on `403 DENY_ROLE_INSUFFICIENT`; calls are shared and never throw, and a failed refresh keeps the old hints. Open with IAM: whether P-35 can lag a role change (handoff §6); a refresh that still shows old roles is not retried in a loop. See [session-context-refresh-handoff.md](session-context-refresh-handoff.md) | IAM (cache lag) |
 | 16 | **Repository setup** (as `mfe-dashboard` #18, #19): the GitHub repository exists; set the branch rules (not verified from here). Make `Validate / Test / test`, `Validate / Quality / quality` (which runs the architecture lint step), `Browser (Playwright, axe)`, `Smoke tests` and `changelog` required checks, create the Dependabot secret `PACKAGES_READ_TOKEN`, and note that `ci.yml` uses `paths-ignore` on the markdown files for some triggers: a required check must not be skipped by it (a Markdown-only PR could not satisfy it). `package.json` `version` is not checked against the release tag | repository admins, mfe-admin |
-| 17 | **Constitution follow-ups** (as `mfe-dashboard` #17): `ARCHITECTURE.md`, the constitution assessment and the contract tests are done (`docs/architecture/`, `test/contract`); still open: axe on the daisyUI themes; `platform-design-system` components when published (also the shared-package question, #5) | mfe-admin, platform |
+| 17 | **Constitution follow-ups** (as `mfe-dashboard` #17): `ARCHITECTURE.md`, the constitution assessment and the contract tests are done (`docs/architecture/`, `test/contract`); still open: axe on every theme the shell's master CSS offers; `platform-design-system` components when published (also the shared-package question, #5) | mfe-admin, platform |
 | 18 | **SDK `ApiClient` limits** found by the adapters: a `:name` after a non-slash (`/users:batch`) is read as a path parameter (sent as `users%3Abatch`, unproven through the gateway), and a query value cannot be repeated (`entry_type`, so an audit search takes one). Asks and a gateway check in [sdk-api-client-handoff.md](sdk-api-client-handoff.md) | platform-reactcommon, IAM, platform deployment |
 | 19 | **Audit entry-type taxonomy.** Spec E7 says to load the list of entry types from `iam-audit-log/api/taxonomy.json` at build time. That file is not in the workspace, so the entry-type filter is a text box (an exact type, one at a time) and results are grouped by family. With the file, the filter becomes a picker and a catalogue test can check it against the file | Audit Log, mfe-admin |
 | 20 | **E9 cannot read a retention policy** (LLM-FE-Q11): no R&G route returns it, so the form starts empty, a first save creates, and an existing policy surfaces only as a `409`. An Overwrite therefore replaces the existing days and legal hold blind (the question says so). Ask R&G for a read route, or for the policy in the `409` body, then prefill and show a before/after. Needed before R&G's retention sweep ships | R&G |
 | 21 | **R&G's Swagger omits `403 GRANT_LEVEL_INSUFFICIENT`** on `PUT …/retention` (the shared `reference` collection; found in R&G's code, `application/corpus/retention.py`). The pinned file does not list it, so no contract test can. Ask R&G to document it | R&G |
 | 22 | **E9 reads no tender titles**: Tender has no batch read, so a tender collection shows its tender ID with Copy. Join `tender_id` when it exists | Tender |
 | 23 | **E9 against a running R&G, and in the real shell.** R&G is built, not deployed; the gateway needs a route for `/api/v1/collections`, web-shell the Admin sub-menu entry ([e9-knowledge-web-shell-handoff.md](e9-knowledge-web-shell-handoff.md)), and the pages need a Playwright case (both themes, 360 px). Also open: grants are read once at 500 (a notice says there may be more); E9's tabs lack arrow-key navigation and `aria-controls` (as E1's) | Platform, web-shell |
+| 24 | **Commercial spec v0.2 (13 Dec 2026), the seat hand-off.** Done: "Upgrade plan" opens `/t/<slug>/billing/seats?buy=<n>` with `n = active + invited + 1 − licensed` (at least 1, §5.4). Seats are a hard cap, so no copy here promises a grace period (spec §12 C-3). Done: a `409 SEAT_LIMIT_REACHED` on a submitted invitation (the meter was stale) shows the message and a **Buy seats** button that hands off with `buy=1` (a button, not an automatic move, so the typed form is not lost). Open: the billing remote (`mfe-billing`) is not built, so until then the hand-off ends at the shell's load-failure state | mfe-admin, Commercial Team |

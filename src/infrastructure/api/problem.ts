@@ -107,6 +107,11 @@ export function isConflict(error: unknown): boolean {
   return code === 'OPTIMISTIC_LOCK_CONFLICT' || code === 'VERSION_CONFLICT'
 }
 
+/** A `409 SEAT_LIMIT_REACHED` (compared case-insensitively): no free seat; the user may buy one (Commercial spec §5.4). */
+export function isSeatLimit(error: unknown): boolean {
+  return isProblemError(error) && error.errorCode?.toUpperCase() === 'SEAT_LIMIT_REACHED'
+}
+
 /** The conflict's current version, from the problem body's `record_version` extension (IAM-UX-9). */
 export function currentRecordVersion(error: unknown): number | undefined {
   if (!isProblemError(error)) return undefined
@@ -138,6 +143,7 @@ export const problemReader: ProblemReader = {
   isRoleDenied,
   isMfaStale,
   isConflict,
+  isSeatLimit,
   currentRecordVersion,
   messageKey: problemMessageKey,
   resolutionRequired,

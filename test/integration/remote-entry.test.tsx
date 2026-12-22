@@ -17,11 +17,11 @@ import * as Http from '@bcbp-solutions-fzc-llc/frontend-sdk/http'
 import * as I18n from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import * as Logging from '@bcbp-solutions-fzc-llc/frontend-sdk/logging'
 import * as Nav from '@bcbp-solutions-fzc-llc/frontend-sdk/nav'
-import * as Nav from '@bcbp-solutions-fzc-llc/frontend-sdk/nav'
 import * as Metrics from '@bcbp-solutions-fzc-llc/frontend-sdk/metrics'
 import * as Problem from '@bcbp-solutions-fzc-llc/frontend-sdk/problem'
 import * as SdkReact from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import * as Storage from '@bcbp-solutions-fzc-llc/frontend-sdk/storage'
+import * as Tracing from '@bcbp-solutions-fzc-llc/frontend-sdk/tracing'
 import sdkPackage from '@bcbp-solutions-fzc-llc/frontend-sdk/package.json'
 import { containerName, integrityOf } from '@bcbp-solutions-fzc-llc/webpack-preset'
 import { readFileSync } from 'node:fs'
@@ -55,7 +55,7 @@ function shellScope(omit: string[] = []) {
     [`${SDK}/i18n`]: [sdkPackage.version, I18n],
     [`${SDK}/logging`]: [sdkPackage.version, Logging],
     [`${SDK}/metrics`]: [sdkPackage.version, Metrics],
-  [`${SDK}/nav`]: [sdkPackage.version, Nav],
+    [`${SDK}/tracing`]: [sdkPackage.version, Tracing],
     [`${SDK}/nav`]: [sdkPackage.version, Nav],
     [`${SDK}/problem`]: [sdkPackage.version, Problem],
     [`${SDK}/react`]: [sdkPackage.version, SdkReact],
@@ -175,7 +175,7 @@ describe('./App loaded through the container', () => {
     // The text comes from the catalog registered through the shell's SDK; the path is the remote's own.
     expect(await screen.findByRole('heading', { name: 'Users' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/t/test/admin/users')
-    expect(consumed).toEqual(new Set(['react', 'react/jsx-runtime', `${SDK}/auth`, `${SDK}/config`, `${SDK}/http`, `${SDK}/i18n`, `${SDK}/logging`, `${SDK}/metrics`, `${SDK}/nav`, `${SDK}/problem`, `${SDK}/react`, `${SDK}/storage`]))
+    expect(consumed).toEqual(new Set(['react', 'react/jsx-runtime', `${SDK}/auth`, `${SDK}/config`, `${SDK}/http`, `${SDK}/i18n`, `${SDK}/logging`, `${SDK}/metrics`, `${SDK}/nav`, `${SDK}/problem`, `${SDK}/react`, `${SDK}/storage`, `${SDK}/tracing`]))
   })
 
   it('fails to load when the shell does not provide the SDK (no fallback copy)', async () => {

@@ -37,7 +37,7 @@ Rule for what moves: extract only what **two or more remotes** use. Seat meter a
 
 | Constraint | Why |
 |---|---|
-| No UI library exists (`platform-design-system` unpublished; ADR 0003). Components use Tailwind 4 and daisyUI 5 class names, as each remote does today | Avoid inventing a design system here |
+| No UI library exists (`platform-design-system` unpublished; ADR 0003). Components use Tailwind 4 utilities; tokens and component classes are web-shell's master CSS (ADR 0003 update) | Avoid inventing a design system here |
 | Imports SDK public subpaths only, never deep paths; no direct `fetch`, storage or token access | Same lint rules as remotes (`no-sdk-duplicates`, raw-storage, identity headers) |
 | Data comes in through **ports passed in** (an `IdentityDirectory` with `getUsers(ids)`, `search(query)`), not through a hardcoded HTTP client | Keeps the package free of IAM URLs; each remote wires `ApiClient` once |
 | i18n: components take **message keys or a `messages` object**, with default English strings, and the consumer's namespace supplies the translations | The `admin` and `me` catalogues stay separate |
